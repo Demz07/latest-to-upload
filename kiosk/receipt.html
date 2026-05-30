@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Receipt · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900004" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900201" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -53,7 +53,7 @@
   </div>
 </div>
 
-<script src="../assets/js/api.js?v=1779900004"></script>
+<script src="../assets/js/api.js?v=1779900201"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const orderNo = params.get('o');
@@ -100,7 +100,7 @@ let _store, _order;
   document.getElementById('rVat').textContent = TTfmt.money(order.vat, '₱');
   document.getElementById('rTot').textContent = TTfmt.money(order.total, '₱');
   if (Number(order.vat) === 0) document.getElementById('rVatLine').style.display = 'none';
-  document.getElementById('rPay').textContent = (order.payment_kind || '').toUpperCase() + (order.payment_ref ? ' &middot; ' + order.payment_ref : '');
+  document.getElementById('rPay').textContent = (order.payment_label || order.payment_kind || '').toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
   document.getElementById('rStatus').textContent = order.status.toUpperCase();
 
   if (order.customer_name) {
@@ -293,7 +293,7 @@ async function downloadPNG() {
       ctx.fillText(String(v || '—'), W - pad, oy);
     }
 
-    const payText = ((order.payment_kind || '')).toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
+    const payText = ((order.payment_label || order.payment_kind || '')).toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
     metaRow('Payment', payText, y); y += 20;
     metaRow('Status', (order.status || '').toUpperCase(), y); y += 20;
     if (order.customer_name) { metaRow('Customer', order.customer_name, y); y += 20; }

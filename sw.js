@@ -1,4 +1,4 @@
-const CACHE = 'tt-v3';
+const CACHE = 'tt-v5';
 const ADM_MANIFEST = {
   "name": "TapTapos","short_name": "TapTapos","description": "Self-service ordering for Filipino food and beverage businesses.","start_url": "/","display": "standalone","background_color": "#C53030","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","food","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
 };
@@ -83,17 +83,30 @@ self.addEventListener('push', e => {
   try {
     if (e.data) data = Object.assign(data, e.data.json());
   } catch {}
+  const orderId = data.data?.order_id || Date.now();
   const opts = {
     body: data.body,
     icon: data.icon,
     badge: data.badge,
     vibrate: data.vibrate,
-    tag: 'tt-order',
+    tag: 'tt-order-' + orderId,
     renotify: true,
     requireInteraction: true,
+    silent: false,
     data: data.data || {},
   };
   e.waitUntil(self.registration.showNotification(data.title, opts));
+});
+
+self.addEventListener('pushsubscriptionchange', e => {
+  const sub = e.newSubscription;
+  if (!sub) return;
+  const auth = sub.toJSON();
+  fetch('/api/push/subscribe.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint: auth.endpoint, auth_key: auth.keys.auth, p256dh_key: auth.keys.p256dh }),
+  }).catch(() => {});
 });
 
 self.addEventListener('notificationclick', e => {

@@ -16,7 +16,7 @@ function tt_send_push(int $store_id, string $title, string $body, array $extra =
                 'privateKey' => $CONFIG['vapid']['private_key'],
             ],
         ];
-        $webPush = new \Minishlink\WebPush\WebPush($auth);
+        $webPush = new \Minishlink\WebPush\WebPush($auth, ['TTL' => 86400, 'urgency' => 'high']);
 
         $db = tt_db();
         $stmt = $db->prepare('SELECT endpoint, auth_key, p256dh_key FROM push_subscriptions WHERE store_id = ?');

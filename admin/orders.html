@@ -147,7 +147,7 @@ function orderCard(o) {
       ${o.items.map(it => `<div class="queue-card-item"><span class="q">${it.quantity}×</span><span class="name">${TTfmt.escape(it.name_snapshot)}${it.variants_text ? `<span class="var">${TTfmt.escape(it.variants_text)}</span>` : ''}</span><span>${TTfmt.money(it.line_total)}</span></div>`).join('')}
     </div>
     <div class="queue-card-tot">
-      <span>${o.payment_kind ? o.payment_kind.toUpperCase() : ''}${o.payment_ref ? ' · ' + TTfmt.escape(o.payment_ref) : ''}</span>
+      <span>${(o.payment_label || o.payment_kind || '').toUpperCase()}${o.payment_ref ? ' · ' + TTfmt.escape(o.payment_ref) : ''}</span>
       <span>${TTfmt.money(o.total)}</span>
     </div>
     <div class="queue-card-actions">

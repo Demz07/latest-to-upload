@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900003" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900201" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -58,7 +58,11 @@
   <p id="err" style="color:#DC2626;text-align:center;margin-top:8px;font-size:14px;display:none;"></p>
 </div>
 
-<script src="../assets/js/api.js?v=1779900003"></script>
+<div id="qrModal" class="k-qr-overlay" onclick="closeQrModal()" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:999;justify-content:center;align-items:center;">
+  <img id="qrModalImg" src="" alt="QR large" style="max-width:90%;max-height:80%;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.5);">
+</div>
+
+<script src="../assets/js/api.js?v=1779900201"></script>
 <script>
 const Cart = {
   KEY: 'taptapos_cart_v1',
@@ -220,6 +224,14 @@ function fontStack(name) {
     'Georgia': "Georgia, 'Times New Roman', serif"
   };
   return s[name] || s['Inter'];
+}
+
+function openQrModal(url) {
+  document.getElementById('qrModalImg').src = url;
+  document.getElementById('qrModal').style.display = 'flex';
+}
+function closeQrModal() {
+  document.getElementById('qrModal').style.display = 'none';
 }
 
 function _faviconInit(logoUrl) {
