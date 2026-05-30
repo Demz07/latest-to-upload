@@ -8,7 +8,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/style.css?v=1779900100" />
+    <link rel="stylesheet" href="../assets/css/style.css?v=1779900200" />
     <style>
       .img-delete-btn {
         display: inline-flex;
@@ -480,8 +480,8 @@
       </div>
     </div>
 
-    <script src="../assets/js/api.js?v=1779900100"></script>
-    <script src="../assets/js/shell.js?v=1779900100"></script>
+    <script src="../assets/js/api.js?v=1779900200"></script>
+    <script src="../assets/js/shell.js?v=1779900200"></script>
     <script>
       let allProducts = [];
       let allCats = [];
@@ -790,6 +790,14 @@
         renderCats();
       }
 
+      function prodPriceLabel(p) {
+        const vars = p.variants && p.variants.length;
+        if (!vars) return TTfmt.money(p.price);
+        const groups = {};
+        p.variants.forEach(v => { (groups[v.group_label] ||= []).push(Number(v.price)); });
+        const min = Object.values(groups).reduce((s, opts) => s + Math.min(...opts), 0);
+        return 'Starts at ₱' + min.toFixed(0);
+      }
       function renderProducts() {
         const q = document.getElementById("searchInput").value.toLowerCase();
         const cat = document.getElementById("categoryFilter").value;
@@ -823,7 +831,7 @@
         <div class="prod-card-name">${TTfmt.escape(p.name)}</div>
         <div class="prod-card-desc">${TTfmt.escape(p.description || "")}</div>
         <div class="prod-card-foot">
-          <div class="prod-card-price">${TTfmt.money(p.price)}</div>
+          <div class="prod-card-price">${prodPriceLabel(p)}</div>
           <div class="prod-card-stock ${stockKind}">${p.track_stock ? `${p.stock} left` : "Unlimited"}</div>
         </div>
       </div>

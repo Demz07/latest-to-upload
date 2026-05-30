@@ -5,6 +5,8 @@
 const TTShell = {
   store: null,
   user: null,
+  _orderTimer: null,
+  _lastOrderId: 0,
 
   async init(activePage) {
     const user = await TT.me();
@@ -17,6 +19,8 @@ const TTShell = {
     this.renderShell(activePage);
     this.bindShellEvents();
     this._initFavicon(activePage);
+    this._initOrderPoll();
+    this._initPush();
   },
 
   _initFavicon(activePage) {
@@ -27,6 +31,59 @@ const TTShell = {
       if (activePage !== 'businesses.html') TTFavicon.startPolling(15000);
     };
     document.head.appendChild(s);
+  },
+
+  async _initOrderPoll() {
+    try {
+      const all = await TT.request('orders/list.php?status=pending&limit=100');
+      if (all && all.length) {
+        this._lastOrderId = Math.max(...all.map(o => o.id));
+        const el = document.getElementById('orderBadge');
+        if (el) {
+          el.textContent = all.length;
+          el.classList.add('has');
+        }
+      }
+    } catch (e) { console.error('OrderPoll init failed', e); }
+    this._orderTimer = setInterval(async () => {
+      try {
+        const orders = await TT.request('orders/list.php?status=pending&since_id=' + this._lastOrderId + '&limit=50');
+        if (!orders || !orders.length) return;
+        const newOnes = orders.filter(o => o.id > this._lastOrderId);
+        if (newOnes.length) {
+          this._lastOrderId = Math.max(...orders.map(o => o.id));
+          const el = document.getElementById('orderBadge');
+          if (el) {
+            const cur = parseInt(el.textContent) || 0;
+            el.textContent = cur + newOnes.length;
+            el.classList.add('has');
+          }
+          if (navigator.vibrate) navigator.vibrate([100, 80, 100]);
+        }
+      } catch (e) { console.error('OrderPoll interval failed', e); }
+    }, 15000);
+  },
+  _stopOrderPoll() {
+    if (this._orderTimer) { clearInterval(this._orderTimer); this._orderTimer = null; }
+  },
+  async _initPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const vapidKey = 'BK6b5jQovAkXMtLbEmZh5lbCAmg3J2t7SGcN1Vm4IXNPjlPx78Ea4waVH0NfcXT7STU5TYIyvbesRWUODdYb-Jc';
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        });
+      }
+      const auth = sub.toJSON();
+      await TT.request('push/subscribe.php', {
+        method: 'POST',
+        body: { endpoint: auth.endpoint, auth_key: auth.keys.auth, p256dh_key: auth.keys.p256dh },
+      });
+    } catch (e) { console.error('Push sub failed', e); }
   },
 
   applyTheme(store) {
@@ -88,7 +145,7 @@ const TTShell = {
       <nav class="sb-nav">
         <div class="sb-section">Main</div>
         ${nav('dashboard.html', 'grid', 'Overview', activePage)}
-        ${nav('orders.html', 'list', 'Order Queue', activePage)}
+        ${nav('orders.html', 'list', 'Order Queue', activePage).replace('</a>', '<span class="sb-badge sb-badge-orders" id="orderBadge"></span></a>')}
         <div class="sb-section">Store Setup</div>
         ${nav('branding.html', 'palette', 'Branding & Theme', activePage)}
         ${nav('payment.html', 'credit-card', 'Payments', activePage)}
@@ -192,6 +249,13 @@ function fontStack(name) {
     'Georgia': "Georgia, 'Times New Roman', serif",
   };
   return stacks[name] || stacks.Inter;
+}
+
+function urlBase64ToUint8Array(base64) {
+  const padding = '='.repeat((4 - base64.length % 4) % 4);
+  const b64 = (base64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(b64);
+  return Uint8Array.from(raw.split('').map(c => c.charCodeAt(0)));
 }
 
 function darkenHex(hex, amount) {

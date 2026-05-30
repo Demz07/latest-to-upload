@@ -1,4 +1,4 @@
-const CACHE = 'tt-v2';
+const CACHE = 'tt-v3';
 const ADM_MANIFEST = {
   "name": "TapTapos","short_name": "TapTapos","description": "Self-service ordering for Filipino food and beverage businesses.","start_url": "/","display": "standalone","background_color": "#C53030","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","food","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
 };
@@ -11,8 +11,8 @@ const PRECACHE = [
   '/favicon.png',
   '/icon-192x192.png',
   '/icon-512x512.png',
-  '/assets/css/style.css?v=1779900006',
-  '/assets/js/api.js?v=1779900005',
+  '/assets/css/style.css?v=1779900200',
+  '/assets/js/api.js?v=1779900200',
 ];
 
 self.addEventListener('install', e => {
@@ -77,6 +77,33 @@ async function cacheFirst(req) {
     return new Response('Offline', { status: 503 });
   }
 }
+
+self.addEventListener('push', e => {
+  let data = { title: 'TapTapos', body: '', icon: '/icon-192x192.png', badge: '/icon-192x192.png', vibrate: [100, 80, 100] };
+  try {
+    if (e.data) data = Object.assign(data, e.data.json());
+  } catch {}
+  const opts = {
+    body: data.body,
+    icon: data.icon,
+    badge: data.badge,
+    vibrate: data.vibrate,
+    tag: 'tt-order',
+    renotify: true,
+    requireInteraction: true,
+    data: data.data || {},
+  };
+  e.waitUntil(self.registration.showNotification(data.title, opts));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = e.notification.data?.url || '/admin/orders.html';
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(wins => {
+    for (const w of wins) { if (w.url.includes('/admin/')) { w.focus(); return; } }
+    clients.openWindow(target);
+  }));
+});
 
 async function networkFirst(req) {
   try {

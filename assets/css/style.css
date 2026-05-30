@@ -583,6 +583,8 @@ input:focus, select:focus, textarea:focus, .input:focus {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+.sb-link .sb-badge-orders { display: none; }
+.sb-link .sb-badge-orders.has { display: inline; background: #DC2626; color: #fff; padding: 2px 7px; }
 
 .sb-foot {
   margin-top: auto;

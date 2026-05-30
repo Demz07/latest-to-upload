@@ -17,4 +17,9 @@ return [
         'cors_origins'=> [],
         'debug'       => true,
     ],
+    'vapid' => [
+        'subject'    => 'mailto:admin@taptapos.gt.tc',
+        'public_key' => 'BK6b5jQovAkXMtLbEmZh5lbCAmg3J2t7SGcN1Vm4IXNPjlPx78Ea4waVH0NfcXT7STU5TYIyvbesRWUODdYb-Jc',
+        'private_key'=> 'rJqPZ339U-mgCgQjYSsmRjhOrjeL_TY_UvYS3C1wdOk',
+    ],
 ];

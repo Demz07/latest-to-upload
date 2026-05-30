@@ -134,7 +134,7 @@ function selectPay(id) {
       <b>${TTfmt.escape(pay.display_name)}</b><br>
       ${pay.account_name ? `<div>Account name: <b>${TTfmt.escape(pay.account_name)}</b></div>` : ''}
       ${pay.account_no ? `<div>Account/details: <b>${TTfmt.escape(pay.account_no)}</b></div>` : ''}
-      ${pay.qr_url ? `<img src="${pay.qr_url}" class="k-pay-qr" alt="Payment QR">` : ''}
+      ${pay.qr_url ? `<img src="${pay.qr_url}" class="k-pay-qr" alt="Payment QR" onclick="openQrModal('${pay.qr_url.replace(/'/g, "\\'")}')">` : ''}
       <div style="margin-top:8px;font-size:12px;color:#666;">${TTfmt.escape(pay.instructions || 'Follow the store instructions for this payment method.')}</div>
     </div>
   `;
@@ -162,6 +162,7 @@ async function place() {
       dine_option: dine,
       notes: document.getElementById('notes').value.trim(),
       payment_kind: pay.kind,
+      payment_label: pay.display_name,
       payment_ref: ref,
       items: cart.map(i => ({
         product_id: i.product_id,

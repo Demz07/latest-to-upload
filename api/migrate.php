@@ -35,4 +35,34 @@ try {
     $ran[] = 'Note: ' . $e->getMessage();
 }
 
+// payment_label — display name of the selected payment method on orders
+try {
+    $cols = $db->query("SHOW COLUMNS FROM orders")->fetchAll(PDO::FETCH_COLUMN, 0);
+    if (!in_array('payment_label', $cols, true)) {
+        $db->exec("ALTER TABLE orders ADD COLUMN `payment_label` VARCHAR(100) NOT NULL DEFAULT '' AFTER `payment_kind`");
+        $ran[] = 'Added payment_label column to orders';
+    } else {
+        $ran[] = 'Skipped: payment_label already exists in orders';
+    }
+} catch (Throwable $e) {
+    $ran[] = 'Note: payment_label column check skipped - ' . $e->getMessage();
+}
+
+// push_subscriptions — Web Push notification subscriptions
+try {
+    $db->exec("CREATE TABLE IF NOT EXISTS push_subscriptions (
+        id          INT AUTO_INCREMENT PRIMARY KEY,
+        store_id    INT NOT NULL,
+        account_id  INT NOT NULL,
+        endpoint    TEXT NOT NULL,
+        auth_key    VARCHAR(255) NOT NULL,
+        p256dh_key  VARCHAR(255) NOT NULL,
+        created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_push (store_id, account_id, endpoint(255))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $ran[] = 'Created push_subscriptions table';
+} catch (Throwable $e) {
+    $ran[] = 'Note: push_subscriptions table skipped - ' . $e->getMessage();
+}
+
 tt_ok(['message' => 'Migration complete.', 'actions' => $ran]);

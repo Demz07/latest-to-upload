@@ -34,8 +34,9 @@ $dine_in_raw = (string)($in['dine_option'] ?? 'take_out');
 $dine_option = in_array($dine_in_raw, ['dine_in','take_out'], true) ? $dine_in_raw : 'take_out';
 
 $notes        = tt_str($in['notes'] ?? '', 500);
-$payment_kind = tt_str($in['payment_kind'] ?? 'custom', 40);
-$payment_ref  = tt_str($in['payment_ref'] ?? '', 120);
+$payment_kind  = tt_str($in['payment_kind'] ?? 'custom', 40);
+$payment_label = tt_str($in['payment_label'] ?? '', 100);
+$payment_ref   = tt_str($in['payment_ref'] ?? '', 120);
 $items        = (array)($in['items'] ?? []);
 
 if (!$items) tt_fail('empty_cart', 'Order has no items.', 422);
@@ -100,12 +101,12 @@ try {
 
     $ins = $db->prepare('INSERT INTO orders
         (store_id, order_no, channel, device_key, customer_name, customer_phone, dine_option, notes,
-         subtotal, vat, total, payment_kind, payment_ref, status, paid_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+         subtotal, vat, total, payment_kind, payment_label, payment_ref, status, paid_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $paid_at = ($payment_kind === 'cash') ? null : date('Y-m-d H:i:s');
     $ins->execute([$store_id, $order_no, $channel, $device_key ?: null, $customer_name, $customer_phone, $dine_option, $notes,
                    tt_decimal($subtotal), tt_decimal($vat), tt_decimal($total),
-                   $payment_kind, $payment_ref, $status, $paid_at]);
+                   $payment_kind, $payment_label, $payment_ref, $status, $paid_at]);
     $order_id = (int)$db->lastInsertId();
 
     $li = $db->prepare('INSERT INTO order_items (order_id, product_id, name_snapshot, variants_text, unit_price, quantity, line_total)
@@ -127,6 +128,14 @@ try {
     $items_st = $db->prepare('SELECT * FROM order_items WHERE order_id = ?');
     $items_st->execute([$order_id]);
     $order['items'] = $items_st->fetchAll();
+
+    // Send push notification to admin(s)
+    require_once __DIR__ . '/../push/send.php';
+    tt_send_push($store_id,
+        'New Order #' . $order_no,
+        $customer_name . ' — ' . ucfirst($channel) . ' | ' . number_format($total, 2) . ' PHP',
+        ['data' => ['order_id' => $order_id, 'url' => '/admin/orders.html']]
+    );
 
     tt_ok($order);
 
