@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>My Account</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <section class="card">
+        <header class="card-head"><div><h3>Profile</h3></div></header>
+        <p>Signed in as <b id="acctEmail">—</b></p>
+        <p class="card-sub">Role: <span id="acctRole">—</span> · Store: <span id="acctStore">—</span></p>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><div><h3>Change password</h3></div></header>
+        <form id="pwForm">
+          <div class="field"><label>Current password</label><input type="password" id="pwCurrent" required /></div>
+          <div class="row-2">
+            <div class="field"><label>New password</label><input type="password" id="pwNew" minlength="6" required /></div>
+            <div class="field"><label>Confirm new password</label><input type="password" id="pwConfirm" minlength="6" required /></div>
+          </div>
+          <button type="submit" class="btn-primary">Update password</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><div><h3 style="color:var(--tt-danger);">Sign out</h3></div></header>
+        <p class="card-sub">End your session on this device.</p>
+        <button class="btn-danger" id="signOutBtn">Sign out</button>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900000"></script>
+<script src="../assets/js/shell.js?v=1779900000"></script>
+<script>
+(async () => {
+  await TTShell.init('account.html');
+  document.getElementById('acctEmail').textContent = TTShell.user.email;
+  document.getElementById('acctRole').textContent  = TTShell.user.role;
+  document.getElementById('acctStore').textContent = TTShell.store.store_name;
+
+  document.getElementById('pwForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const cur = document.getElementById('pwCurrent').value;
+    const nw  = document.getElementById('pwNew').value;
+    const cf  = document.getElementById('pwConfirm').value;
+    if (nw !== cf) return ttToast('Passwords do not match', 'error');
+    try { await TT.changePassword(cur, nw); ttToast('Password updated'); e.target.reset(); }
+    catch (e2) { ttToast(e2.message, 'error'); }
+  };
+  document.getElementById('signOutBtn').onclick = async () => {
+    try { await TT.logout(); } catch (e) {}
+    location.href = '../index.html';
+  };
+})();
+</script>
+
+</body>
+</html>

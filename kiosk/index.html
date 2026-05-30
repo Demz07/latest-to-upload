@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Order · TapTapos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900005" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body>
+<div id="kLoading" class="k-loading"><div class="k-loading-card"><div id="kLoadingLogo" class="k-loading-logo">T</div><div id="kLoadingText" class="k-loading-title">Preparing your kiosk</div><div id="kLoadingSub" class="k-loading-sub">Please wait a moment.</div><div class="k-loading-bar"><span></span></div></div></div>
+
+<div class="k-app">
+  <header class="k-header">
+    <div class="k-logo" id="kLogo">T</div>
+    <div>
+      <div class="k-name" id="kName">TapTapos</div>
+      <div class="k-tag"  id="kTag">Loading menu…</div>
+    </div>
+    <div class="k-actions">
+      <a href="checkout.html" id="headerCartBtn" class="k-cart-btn k-link" aria-label="View cart" style="display:none;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="k-cart-badge" id="headerCartCount">0</span>
+      </a>
+      <a href="status.html" class="k-status-pill k-link k-desktop-only" style="background:#FEF3C7;color:#92400E;text-decoration:none;">Track my order</a>
+      <span class="k-status-pill" id="openStatus">Open</span>
+      <div class="k-dd-wrap k-mobile-only">
+        <button class="k-dd-btn" id="headerMenuToggle" aria-label="Menu">⋯</button>
+        <div class="k-dd" id="headerDropdown">
+          <a href="status.html" class="k-dd-item k-link">📍 Track my order</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="k-main">
+    <aside class="k-cats" id="cats"></aside>
+    <section class="k-grid" id="grid">
+      <div class="k-skeleton" id="gridSkeleton">
+        <div class="k-sk-card"></div><div class="k-sk-card"></div><div class="k-sk-card"></div>
+        <div class="k-sk-card"></div><div class="k-sk-card"></div><div class="k-sk-card"></div>
+      </div>
+    </section>
+    <aside class="k-cart" id="cart">
+      <div class="k-cart-head" id="cartHead">
+        <h2>Your order</h2>
+        <span class="k-cart-count" id="cartCount">0</span>
+      </div>
+      <div class="k-cart-items" id="cartBody"></div>
+      <div class="k-cart-foot" id="cartFoot">
+        <div class="k-cart-line"><span>Subtotal</span><span id="totSub">₱0.00</span></div>
+        <div class="k-cart-line" id="vatLine"><span>VAT (12%)</span><span id="totVat">₱0.00</span></div>
+        <div class="k-cart-total"><span>Total</span><span id="totAll">₱0.00</span></div>
+        <button class="k-checkout-btn" id="goCheckout" disabled>Review & checkout</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Variant picker modal -->
+<div class="k-modal-overlay" id="variantModal">
+  <div class="k-modal">
+    <button class="k-modal-close" onclick="closeVariant()">×</button>
+    <h3 id="vTitle">Pick options</h3>
+    <p class="k-modal-sub" id="vDesc"></p>
+    <div id="vGroups"></div>
+    <div id="vAddons"></div>
+    <div class="k-qty-row">
+      <strong>Quantity</strong>
+      <div class="k-qty-control">
+        <button onclick="vQty(-1)">−</button>
+        <span id="vQty">1</span>
+        <button onclick="vQty(1)">+</button>
+      </div>
+    </div>
+    <div class="k-modal-actions">
+      <button class="k-btn-primary" id="vAdd">Add — <span id="vPrice">₱0.00</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900005"></script>
+<script src="../assets/js/kiosk.js?v=1779900005"></script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Queue · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="hamburger" class="topbar-hamburger" aria-label="Menu">☰</button>
+        <h1>Order Queue</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="badge badge-paid" id="liveDot" style="background:#16A34A;color:#fff;">● Live</span>
+        <div id="storePill" class="store-pill"></div>
+      </div>
+    </header>
+    <main class="content">
+      <div class="toolbar">
+        <div class="filter-tabs" id="statusFilter">
+          <button class="tab" data-value="">All active</button>
+          <button class="tab active" data-value="pending">Pending</button>
+          <button class="tab" data-value="paid">Paid</button>
+          <button class="tab" data-value="preparing">Preparing</button>
+          <button class="tab" data-value="ready">Ready</button>
+          <button class="tab" data-value="completed">Completed</button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn-secondary" id="refreshBtn">↻ Refresh</button>
+      </div>
+
+      <section id="queue" class="queue-grid"></section>
+    </main>
+  </div>
+</div>
+
+<div id="confirmModal" class="tt-modal-overlay">
+  <div class="modal-dialog">
+    <div class="confirm-modal-icon danger">⚠️</div>
+    <p id="confirmMsg"></p>
+    <div class="tt-modal-actions">
+      <button class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+      <button class="btn-primary" id="confirmOkBtn" style="background:var(--tt-danger)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900000"></script>
+<script src="../assets/js/shell.js?v=1779900000"></script>
+<script>
+let lastIds = new Set();
+
+(async () => {
+  await TTShell.init('orders.html');
+  document.getElementById('statusFilter').addEventListener('click', e => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    document.querySelectorAll('#statusFilter .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    load(true);
+  });
+  document.getElementById('refreshBtn').onclick = () => load(true);
+  await load(true);
+  // Poll every 4s
+  setInterval(() => load(false), 4000);
+})();
+
+function ttConfirm(msg, type = 'danger') {
+  return new Promise(resolve => {
+    const m = document.getElementById('confirmModal');
+    document.getElementById('confirmMsg').textContent = msg;
+    const icon = m.querySelector('.confirm-modal-icon');
+    icon.className = 'confirm-modal-icon ' + type;
+    icon.textContent = type === 'info' ? 'ℹ️' : '⚠️';
+    document.getElementById('confirmOkBtn').style.background = type === 'info' ? 'var(--tt-primary)' : 'var(--tt-danger)';
+    document.getElementById('confirmOkBtn').textContent = type === 'info' ? 'OK' : 'Delete';
+    m.classList.add('show');
+    const close = v => { m.classList.remove('show'); resolve(v); };
+    m.querySelector('.btn-secondary').onclick = () => close(false);
+    m.querySelector('.btn-primary').onclick = () => close(true);
+    m.onclick = e => { if (e.target === m) close(false); };
+  });
+}
+
+async function load(highlight) {
+  const activeTab = document.querySelector('#statusFilter .tab.active');
+  const status = activeTab ? activeTab.dataset.value : 'pending,paid,preparing,ready';
+  const list = await TT.listOrders({ status, limit: 50 });
+  const q = document.getElementById('queue');
+  if (!list.length) {
+    q.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No active orders right now. Time to make some galing 🍳</div>';
+    return;
+  }
+  const newIds = new Set(list.map(o => o.id));
+  q.innerHTML = list.map(o => orderCard(o)).join('');
+  // Pulse new entries since last load
+  if (!highlight) {
+    list.forEach(o => {
+      if (!lastIds.has(o.id)) {
+        const el = q.querySelector(`[data-id="${o.id}"]`);
+        if (el) { el.classList.add('pulse'); try { beep(); } catch (e) {} }
+      }
+    });
+  }
+  lastIds = newIds;
+}
+
+function orderCard(o) {
+  const next = nextStatus(o.status);
+  return `<div class="queue-card" data-id="${o.id}">
+    <div class="queue-card-head">
+      <div>
+        <div class="queue-card-no">#${o.order_no}</div>
+        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Walk-in')} · ${o.dine_option === 'dine_in' ? 'Dine-in' : 'Take-out'} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
+        <div class="queue-card-meta">${TTfmt.date(o.created_at)}</div>
+      </div>
+      <span class="badge badge-${o.status}">${o.status}</span>
+    </div>
+    <div class="queue-card-items">
+      ${o.items.map(it => `<div class="queue-card-item"><span class="q">${it.quantity}×</span><span class="name">${TTfmt.escape(it.name_snapshot)}${it.variants_text ? `<span class="var">${TTfmt.escape(it.variants_text)}</span>` : ''}</span><span>${TTfmt.money(it.line_total)}</span></div>`).join('')}
+    </div>
+    <div class="queue-card-tot">
+      <span>${o.payment_kind ? o.payment_kind.toUpperCase() : ''}${o.payment_ref ? ' · ' + TTfmt.escape(o.payment_ref) : ''}</span>
+      <span>${TTfmt.money(o.total)}</span>
+    </div>
+    <div class="queue-card-actions">
+      ${next ? `<button class="btn-primary" onclick="advance(${o.id}, '${next}')">${labelFor(next)}</button>` : ''}
+      ${o.status !== 'completed' && o.status !== 'cancelled' ? `<button class="btn-secondary" onclick="cancelOrder(${o.id})">Cancel</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function nextStatus(s) {
+  return { pending: 'paid', paid: 'preparing', preparing: 'ready', ready: 'completed' }[s] || null;
+}
+function labelFor(s) {
+  return { paid: 'Mark Paid', preparing: 'Start Preparing', ready: 'Mark Ready', completed: 'Mark Completed' }[s] || s;
+}
+
+async function advance(id, status) {
+  try { await TT.updateOrderStatus(id, status); ttToast('Order updated'); await load(true); }
+  catch (e) { ttToast(e.message, 'error'); }
+}
+async function cancelOrder(id) {
+  if (!await ttConfirm('Cancel this order?')) return;
+  try { await TT.updateOrderStatus(id, 'cancelled'); ttToast('Order cancelled'); await load(true); }
+  catch (e) { ttToast(e.message, 'error'); }
+}
+
+function beep() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.frequency.value = 880; g.gain.value = 0.1;
+  o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 150);
+}
+</script>
+
+</body>
+</html>

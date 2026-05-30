@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYOD QR · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<style>
+.byod-actions-wrap{position:relative;display:inline-block;}
+.byod-dropdown{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;min-width:200px;overflow:hidden;margin-top:4px;}
+.byod-dropdown.open{display:block;}
+.byod-dropdown-item{display:block;width:100%;padding:12px 16px;border:none;background:#fff;text-align:left;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--tt-ink,#1a1a1a);}
+.byod-dropdown-item:hover{background:#f5f5f5;}
+.byod-dropdown-item:not(:last-child){border-bottom:1px solid #f0f0f0;}
+</style>
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>BYOD QR Code</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <h2>Customers order from their phone</h2>
+        <p class="page-sub">Print this QR and put it on tables/counters. Customers scan it to open your menu and order — no app install needed.</p>
+      </div>
+
+      <section class="byod-qr-card">
+        <h3 style="margin-bottom:6px;">Scan to order</h3>
+        <p class="card-sub">From <b id="qrStoreName">your store</b></p>
+        <div style="margin:20px auto;display:grid;place-items:center;">
+          <img id="qrImg" alt="QR code" />
+        </div>
+        <div class="byod-qr-url" id="qrUrl">—</div>
+        <div class="byod-actions-wrap">
+          <button class="btn-primary" id="actionsToggle">Actions ▾</button>
+          <div class="byod-dropdown" id="actionsDropdown">
+            <button class="byod-dropdown-item" id="downloadBtn">⬇ Download PNG</button>
+            <button class="byod-dropdown-item" id="printBtn">🖨 Print poster</button>
+            <button class="byod-dropdown-item" id="copyBtn">🔗 Copy link</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><div><h3>How it works</h3></div></header>
+        <ol style="padding-left:20px;line-height:1.8;color:var(--tt-ink-2);">
+          <li>Print the QR poster above (use "Print poster" button) and place on tables/counters.</li>
+          <li>Customer scans the QR with their phone camera — opens your kiosk in their browser.</li>
+          <li>They pick items, pay (cash on pickup or scan your GCash/Maya QR), and get an order number.</li>
+          <li>Order appears on your <a href="orders.html">Order Queue</a> in real time with a sound alert.</li>
+          <li>You mark it Preparing → Ready → Completed. Customer can check status anytime by typing their order number.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Printable poster (hidden until print) -->
+<div id="poster" style="display:none;">
+  <div style="text-align:center;padding:40px;font-family:'Inter',sans-serif;">
+    <h1 style="font-size:42px;color:#C53030;margin-bottom:6px;">Scan to order</h1>
+    <p style="font-size:20px;color:#555;margin-bottom:30px;" id="posterStore"></p>
+    <img id="posterQr" style="width:380px;" />
+    <p style="font-size:22px;font-weight:700;margin-top:30px;">No app needed. Just point your camera 📷</p>
+    <p style="font-size:13px;color:#999;margin-top:14px;" id="posterUrl"></p>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900001"></script>
+<script src="../assets/js/shell.js?v=1779900001"></script>
+<script>
+(async () => {
+  await TTShell.init('byod.html');
+  const slug = TTShell.store.store_slug || 'store';
+  const path = location.pathname.replace(/\/admin\/.*$/, '/kiosk/');
+
+  // Build the base URL (with LAN IP for localhost)
+  let baseUrl = TTShell.store.kiosk_url || '';
+  if (!baseUrl) {
+    const host = location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+      try {
+        const r = await fetch(TT.base() + '/system/lan-ip.php');
+        const j = await r.json();
+        if (j.ok && j.data.ip && j.data.ip !== '127.0.0.1') {
+          baseUrl = `http://${j.data.ip}:${j.data.port}${path}`;
+        }
+      } catch (e) {}
+    }
+    if (!baseUrl) baseUrl = `${location.origin}${path}`;
+  }
+
+  const url = baseUrl + '?slug=' + encodeURIComponent(slug);
+  document.getElementById('qrUrl').textContent = url;
+  document.getElementById('qrStoreName').textContent = TTShell.store.store_name;
+  const qr = qrSrc(url, 320);
+  document.getElementById('qrImg').src = qr;
+  document.getElementById('posterQr').src = qrSrc(url, 600);
+  document.getElementById('posterStore').textContent = TTShell.store.store_name;
+  document.getElementById('posterUrl').textContent = url;
+
+  // Dropdown toggle
+  const dd = document.getElementById('actionsDropdown');
+  document.getElementById('actionsToggle').onclick = (e) => {
+    e.stopPropagation();
+    dd.classList.toggle('open');
+  };
+  document.addEventListener('click', () => dd.classList.remove('open'));
+
+  document.getElementById('downloadBtn').onclick = async () => {
+    const a = document.createElement('a');
+    a.href = qrSrc(url, 600);
+    a.download = `taptapos_qr_${TTShell.store.store_slug || 'store'}.png`;
+    a.target = '_blank';
+    a.click();
+    dd.classList.remove('open');
+  };
+  document.getElementById('printBtn').onclick = () => {
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>TapTapos QR Poster</title></head><body>${document.getElementById('poster').innerHTML.replace('display:none;', '')}</body></html>`);
+    w.document.close();
+    setTimeout(() => { w.print(); }, 250);
+    dd.classList.remove('open');
+  };
+  document.getElementById('copyBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); ttToast('Link copied'); }
+    catch (e) { ttToast('Could not copy', 'error'); }
+    dd.classList.remove('open');
+  };
+})();
+
+// Free QR via api.qrserver.com (no API key, returns PNG)
+function qrSrc(text, size) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}&margin=10`;
+}
+</script>
+
+</body>
+</html>

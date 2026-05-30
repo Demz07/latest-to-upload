@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products & Menu · TapTapos Admin</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css?v=1779900100" />
+    <style>
+      .img-delete-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid #fca5a5;
+        background: #fef2f2;
+        color: #dc2626;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .img-delete-btn:hover {
+        background: #fee2e2;
+        border-color: #dc2626;
+      }
+      .img-delete-btn:active {
+        background: #fecaca;
+      }
+      .tt-modal { max-width: 900px; }
+      .v-group {
+        border: 1px solid var(--tt-border, #e5e7eb);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #f9fafb;
+      }
+      .v-group-header {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .v-group-name {
+        flex: 1;
+        padding: 6px 10px;
+        border: 1px solid var(--tt-border, #d1d5db);
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+      .v-opts {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 8px;
+      }
+      .v-opt-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        overflow: hidden;
+      }
+      .v-opt-label {
+        flex: 2 1 auto;
+        min-width: 120px;
+        padding: 6px 10px;
+        border: 1px solid var(--tt-border, #d1d5db);
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+      .v-opt-price {
+        width: 82px;
+        flex: 0 0 82px;
+        padding: 6px 10px;
+        border: 1px solid var(--tt-border, #d1d5db);
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+        height: 30px;
+        box-sizing: border-box;
+      }
+      .v-default-label {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        white-space: nowrap;
+        color: #666;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .v-default-label input[type="radio"] {
+        margin: 0;
+      }
+      .a-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .a-name {
+        flex: 1;
+        min-width: 120px;
+        padding: 6px 10px;
+        border: 1px solid var(--tt-border, #d1d5db);
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+      .a-price {
+        width: 82px;
+        flex: 0 0 82px;
+        padding: 6px 10px;
+        border: 1px solid var(--tt-border, #d1d5db);
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+        height: 30px;
+        box-sizing: border-box;
+      }
+      .a-active {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        white-space: nowrap;
+        color: #666;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .a-active input[type="checkbox"] { margin: 0; }
+    </style>
+    <script>
+      (function () {
+        try {
+          const c = JSON.parse(
+            sessionStorage.getItem("tt_store_cache") || "{}",
+          );
+          const r = document.documentElement;
+          if (c.theme_primary)
+            r.style.setProperty("--tt-primary", c.theme_primary);
+          if (c.theme_accent)
+            r.style.setProperty("--tt-accent", c.theme_accent);
+          if (c.btn_hover_color)
+            r.style.setProperty("--tt-hover", c.btn_hover_color);
+          if (c.font_family) {
+            const stacks = {
+              Inter: "'Inter',sans-serif",
+              "Plus Jakarta Sans": "'Plus Jakarta Sans',sans-serif",
+              "System UI": "system-ui,sans-serif",
+            };
+            r.style.setProperty(
+              "--tt-font",
+              stacks[c.font_family] || stacks.Inter,
+            );
+          }
+        } catch (e) {}
+      })();
+    </script>
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+  <body>
+    <div class="app">
+      <aside id="sidebar" class="sidebar"></aside>
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="hamburger" class="topbar-hamburger" aria-label="Menu">
+              ☰
+            </button>
+            <h1>Products & Menu</h1>
+          </div>
+          <div class="topbar-right">
+            <div id="storePill" class="store-pill"></div>
+          </div>
+        </header>
+        <main class="content">
+          <div class="page-head">
+            <h2>Your menu</h2>
+            <p class="page-sub">
+              Add, edit, organize, and bulk manage products that appear on the
+              kiosk.
+            </p>
+          </div>
+
+          <div class="toolbar">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search products…"
+            />
+            <select id="categoryFilter">
+              <option value="">All categories</option>
+            </select>
+            <div class="toolbar-spacer"></div>
+            <button id="manageCatsBtn">Manage categories</button>
+            <button class="btn-primary" id="addProdBtn">+ Add product</button>
+          </div>
+
+          <div id="bulkBar" class="bulk-bar">
+            <span class="bulk-count" id="bulkCount">0 selected</span>
+            <button class="bulk-action" id="bulkShowBtn">
+              ✓ Show on kiosk
+            </button>
+            <button class="bulk-action" id="bulkHideBtn">
+              ⊘ Hide from kiosk
+            </button>
+            <select id="bulkCategorySelect">
+              <option value="">Move to category…</option>
+            </select>
+            <button class="bulk-action danger" id="bulkDeleteBtn">
+              ✕ Delete selected
+            </button>
+            <button class="bulk-action" id="bulkClearBtn">Clear</button>
+          </div>
+
+          <section class="card">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                gap: 12px;
+              "
+            >
+              <label class="checkbox"
+                ><input type="checkbox" id="selectAll" />
+                <span>Select visible products</span></label
+              >
+              <span class="card-sub">Use checkboxes for bulk actions.</span>
+            </div>
+            <div id="productGrid" class="prod-grid"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="prodModal" class="tt-modal-overlay">
+      <div class="tt-modal">
+        <button class="tt-modal-close" onclick="closeProdModal()">×</button>
+        <h3 id="prodModalTitle">Add product</h3>
+        <form id="prodForm">
+          <input type="hidden" id="pId" />
+          <div class="field">
+            <label>Name *</label><input type="text" id="pName" required />
+          </div>
+          <div class="field">
+            <label>Description</label><textarea id="pDesc" rows="2"></textarea>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Price (₱)</label
+              ><input type="number" id="pPrice" step="0.01" min="0" /><span class="card-sub" id="pPriceHint" style="display:none;font-size:11px;">Leave at 0 — variant prices will be used instead</span>
+            </div>
+            <div class="field">
+              <label>Category</label
+              ><select id="pCategory">
+                <option value="">— None —</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Stock</label
+              ><input type="number" id="pStock" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Low stock alert at</label
+              ><input type="number" id="pStockAlert" min="0" value="5" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Product image</label>
+            <input type="file" id="pImageFile" accept="image/*" />
+            <input type="hidden" id="pImageUrl" />
+            <div id="pImagePreview" style="margin-top: 8px"></div>
+            <button
+              type="button"
+              class="img-delete-btn"
+              id="pRemoveImage"
+              style="display: none"
+              onclick="removeProdImage()"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path
+                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                />
+                <line x1="10" y1="11" x2="10" y2="17" />
+                <line x1="14" y1="11" x2="14" y2="17" />
+              </svg>
+              Remove image
+            </button>
+          </div>
+          <div class="field">
+            <details style="cursor: pointer">
+              <summary
+                style="font-weight: 600; margin-bottom: 6px; font-size: 14px"
+              >
+                Variants / Sizes <span class="card-sub" id="vSummary"></span>
+              </summary>
+              <div style="margin-top: 8px">
+                <div id="vContainer"></div>
+                <button
+                  type="button"
+                  class="btn-secondary small"
+                  onclick="addVariantGroup()"
+                  style="margin-top: 4px"
+                >
+                  + Add variant group
+                </button>
+              </div>
+            </details>
+          </div>
+          <div class="field">
+            <details style="cursor: pointer">
+              <summary
+                style="font-weight: 600; margin-bottom: 6px; font-size: 14px"
+              >
+                Add-ons <span class="card-sub" id="aSummary"></span>
+              </summary>
+              <div style="margin-top: 8px">
+                <div id="aContainer"></div>
+                <button
+                  type="button"
+                  class="btn-secondary small"
+                  onclick="addAddon()"
+                  style="margin-top: 4px"
+                >
+                  + Add add-on
+                </button>
+              </div>
+            </details>
+          </div>
+          <div class="field-row">
+            <label class="checkbox"
+              ><input type="checkbox" id="pTrackStock" checked />
+              <span>Track stock</span></label
+            >
+            <label class="checkbox"
+              ><input type="checkbox" id="pAvailable" checked />
+              <span>Available on kiosk</span></label
+            >
+          </div>
+          <div class="tt-modal-actions">
+            <button
+              type="button"
+              class="btn-secondary"
+              onclick="closeProdModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary">Save product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="catModal" class="tt-modal-overlay">
+      <div class="tt-modal" style="max-width: 760px">
+        <button class="tt-modal-close" onclick="closeCatModal()">×</button>
+        <h3>Manage categories</h3>
+        <p class="card-sub" style="margin-bottom: 14px">
+          Choose a built-in SVG icon, use an emoji, or upload an external image
+          for each category.
+        </p>
+        <div id="catList" style="margin-bottom: 18px"></div>
+
+        <form id="catForm">
+          <input type="hidden" id="cId" />
+          <input type="hidden" id="cIconKey" />
+          <input type="hidden" id="cImageUrl" />
+          <div class="row-2">
+            <div class="field">
+              <label>Category name</label
+              ><input type="text" id="cName" placeholder="Meals" required />
+            </div>
+            <div class="field">
+              <label>Emoji fallback</label
+              ><input type="text" id="cEmoji" placeholder="🍽️" maxlength="4" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Built-in SVG icon</label>
+            <div id="iconPicker" class="icon-picker"></div>
+          </div>
+          <div class="field">
+            <label>External category image</label>
+            <div style="display: flex; gap: 12px; align-items: center">
+              <div id="catImagePreview" class="cat-mark">📦</div>
+              <div style="flex: 1">
+                <input type="file" id="cImageFile" accept="image/*" />
+                <p class="card-sub" style="margin-top: 6px">
+                  Optional. Image overrides the SVG/emoji on product cards and
+                  category filters.
+                </p>
+                <button
+                  type="button"
+                  class="img-delete-btn"
+                  id="cRemoveImage"
+                  style="display: none"
+                  onclick="removeCatImage()"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="3 6 5 6 21 6" />
+                    <path
+                      d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                    />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                  </svg>
+                  Remove image
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="tt-modal-actions">
+            <button
+              type="button"
+              class="btn-secondary"
+              onclick="resetCatForm()"
+            >
+              Clear form
+            </button>
+            <button type="submit" class="btn-primary" id="catSaveBtn">
+              Add category
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="confirmModal" class="tt-modal-overlay">
+      <div class="modal-dialog">
+        <div class="confirm-modal-icon danger">⚠️</div>
+        <p id="confirmMsg"></p>
+        <div class="tt-modal-actions">
+          <button class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button
+            class="btn-primary"
+            id="confirmOkBtn"
+            style="background: var(--tt-danger)"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/js/api.js?v=1779900100"></script>
+    <script src="../assets/js/shell.js?v=1779900100"></script>
+    <script>
+      let allProducts = [];
+      let allCats = [];
+      let selectedProducts = new Set();
+      let visibleProductIds = [];
+      let selectedIconKey = "";
+      let variantData = [];
+      let addonData = [];
+
+      function addVariantGroup() {
+        variantData.push({
+          group_label: "",
+          options: [{ option_label: "", price: 0, is_default: 1 }],
+        });
+        renderVariants();
+      }
+      function removeVariantGroup(gi) {
+        variantData.splice(gi, 1);
+        renderVariants();
+      }
+      function addVariantOption(gi) {
+        variantData[gi].options.push({
+          option_label: "",
+          price: 0,
+          is_default: 0,
+        });
+        renderVariants();
+      }
+      function removeVariantOption(gi, oi) {
+        variantData[gi].options.splice(oi, 1);
+        if (!variantData[gi].options.length) variantData.splice(gi, 1);
+        renderVariants();
+      }
+      function setVariantDefault(gi, oi) {
+        variantData[gi].options.forEach((o, i) => {
+          o.is_default = i === oi ? 1 : 0;
+        });
+      }
+      function saveVariantDomToData() {
+        const container = document.getElementById("vContainer");
+        if (!container) return;
+        const groups = container.querySelectorAll(".v-group");
+        groups.forEach((group, gi) => {
+          if (!variantData[gi]) return;
+          variantData[gi].group_label =
+            group.querySelector(".v-group-name")?.value || "";
+          const rows = group.querySelectorAll(".v-opt-row");
+          rows.forEach((row, oi) => {
+            if (!variantData[gi].options[oi]) return;
+            variantData[gi].options[oi].option_label =
+              row.querySelector(".v-opt-label")?.value || "";
+            variantData[gi].options[oi].price =
+              Number(row.querySelector(".v-opt-price")?.value) || 0;
+          });
+        });
+      }
+      function renderVariants() {
+        saveVariantDomToData();
+        const c = document.getElementById("vContainer");
+        const summary = document.getElementById("vSummary");
+        const hint = document.getElementById("pPriceHint");
+        if (hint) hint.style.display = variantData.length ? "" : "none";
+        if (!variantData.length) {
+          c.innerHTML =
+            '<p class="card-sub" style="margin:4px 0;">No variants yet. Add groups like "Size" or "Temperature" with options.</p>';
+          summary.textContent = "";
+          return;
+        }
+        const total = variantData.reduce((s, g) => s + g.options.length, 0);
+        summary.textContent = `(${total} option${total > 1 ? "s" : ""} in ${variantData.length} group${variantData.length > 1 ? "s" : ""})`;
+        c.innerHTML = variantData
+          .map(
+            (g, gi) => `
+    <div class="v-group">
+      <div class="v-group-header">
+        <input class="v-group-name" value="${TTfmt.escape(g.group_label)}" placeholder="e.g. Size" oninput="variantData[${gi}].group_label=this.value" />
+        <button type="button" class="btn-danger small" onclick="removeVariantGroup(${gi})">Remove group</button>
+      </div>
+      <div class="v-opts">
+        ${g.options
+          .map(
+            (o, oi) => `
+          <div class="v-opt-row">
+            <input class="v-opt-label" value="${TTfmt.escape(o.option_label)}" placeholder="e.g. Medium" oninput="variantData[${gi}].options[${oi}].option_label=this.value" />
+            <input class="v-opt-price" type="number" step="0.01" min="0" value="${o.price}" placeholder="₱" oninput="variantData[${gi}].options[${oi}].price=Number(this.value)" title="Price" />
+            <label class="v-default-label"><input type="radio" name="v_def_${gi}" ${o.is_default ? "checked" : ""} onchange="setVariantDefault(${gi},${oi})" /> Default</label>
+            <button type="button" class="btn-danger small" onclick="removeVariantOption(${gi},${oi})" title="Remove option">×</button>
+          </div>
+        `,
+          )
+          .join("")}
+      </div>
+      <button type="button" class="btn-secondary small" onclick="addVariantOption(${gi})">+ Add option</button>
+    </div>
+  `,
+          )
+          .join("");
+      }
+      function getVariantPayload() {
+        const container = document.getElementById("vContainer");
+        if (!container) return;
+        const result = [];
+        const groups = container.querySelectorAll(".v-group");
+        groups.forEach((group, gi) => {
+          const groupLabel = group
+            .querySelector(".v-group-name")
+            ?.value?.trim();
+          if (!groupLabel) return;
+          const rows = group.querySelectorAll(".v-opt-row");
+          rows.forEach((row, oi) => {
+            const optLabel = row.querySelector(".v-opt-label")?.value?.trim();
+            if (!optLabel) return;
+            const price =
+              Number(row.querySelector(".v-opt-price")?.value) || 0;
+            const isDefault = row.querySelector(
+              ".v-default-label input[type=radio]",
+            )?.checked
+              ? 1
+              : 0;
+            result.push({
+              group_label: groupLabel,
+              option_label: optLabel,
+              price: price,
+              is_default: isDefault,
+              sort_order: oi,
+            });
+          });
+        });
+        return result.length ? result : undefined;
+      }
+      function addAddon() {
+        addonData.push({ name: "", price: 0, is_active: 1 });
+        renderAddons();
+      }
+      function removeAddon(i) {
+        addonData.splice(i, 1);
+        renderAddons();
+      }
+      function saveAddonDomToData() {
+        const container = document.getElementById("aContainer");
+        if (!container) return;
+        const rows = container.querySelectorAll(".a-row");
+        rows.forEach((row, i) => {
+          if (!addonData[i]) return;
+          addonData[i].name = row.querySelector(".a-name")?.value || "";
+          addonData[i].price = Number(row.querySelector(".a-price")?.value) || 0;
+          addonData[i].is_active = row.querySelector(".a-active input")?.checked ? 1 : 0;
+        });
+      }
+      function renderAddons() {
+        saveAddonDomToData();
+        const c = document.getElementById("aContainer");
+        const summary = document.getElementById("aSummary");
+        if (!addonData.length) {
+          c.innerHTML = '<p class="card-sub" style="margin:4px 0;">No add-ons yet. Add extras like "Extra shot" or "Whipped cream".</p>';
+          summary.textContent = "";
+          return;
+        }
+        summary.textContent = `(${addonData.length} add-on${addonData.length > 1 ? "s" : ""})`;
+        c.innerHTML = addonData.map((a, i) => `
+          <div class="a-row">
+            <input class="a-name" value="${TTfmt.escape(a.name)}" placeholder="e.g. Extra shot" oninput="addonData[${i}].name=this.value" />
+            <input class="a-price" type="number" step="0.01" min="0" value="${a.price}" placeholder="₱" oninput="addonData[${i}].price=Number(this.value)" title="Additional price" />
+            <label class="a-active"><input type="checkbox" ${a.is_active ? "checked" : ""} onchange="addonData[${i}].is_active=this.checked?1:0" /> Active</label>
+            <button type="button" class="btn-danger small" onclick="removeAddon(${i})" title="Remove add-on">×</button>
+          </div>
+        `).join("");
+      }
+      function getAddonPayload() {
+        const container = document.getElementById("aContainer");
+        if (!container) return;
+        const rows = container.querySelectorAll(".a-row");
+        const result = [];
+        rows.forEach((row, i) => {
+          const name = row.querySelector(".a-name")?.value?.trim();
+          if (!name) return;
+          result.push({
+            name,
+            price: Number(row.querySelector(".a-price")?.value) || 0,
+            is_active: row.querySelector(".a-active input")?.checked ? 1 : 0,
+            sort_order: i,
+          });
+        });
+        return result.length ? result : undefined;
+      }
+
+      const CATEGORY_ICONS = {
+        meals:
+          '<path d="M4 3v8a4 4 0 0 0 8 0V3"/><path d="M8 3v18"/><path d="M18 3v18"/><path d="M15 3h6"/>',
+        drinks:
+          '<path d="M5 3h14l-1.5 18h-11z"/><path d="M8 7h8"/><path d="M9 11h6"/>',
+        coffee:
+          '<path d="M4 8h11v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M15 10h2a3 3 0 0 1 0 6h-2"/><path d="M7 3v2M11 3v2"/>',
+        dessert:
+          '<path d="M4 12h16l-2 9H6z"/><path d="M7 12V8a5 5 0 0 1 10 0v4"/><path d="M9 8h6"/>',
+        snack: '<path d="M6 4h12l2 6-2 10H6L4 10z"/><path d="M8 10h8M9 14h6"/>',
+        breakfast:
+          '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M4 4l4 4M20 4l-4 4"/>',
+        chicken:
+          '<path d="M16 7a5 5 0 0 0-9 3c0 4 4 7 7 7h2"/><path d="M16 17l4 4M20 17l-4 4"/><path d="M11 8h.01"/>',
+        pizza:
+          '<path d="M4 20 20 4 18 21z"/><circle cx="14" cy="13" r="1"/><circle cx="16" cy="18" r="1"/><circle cx="10" cy="17" r="1"/>',
+        rice: '<path d="M5 13h14l-2 7H7z"/><path d="M8 13a4 4 0 0 1 8 0"/><path d="M9 7c2 1 4 1 6 0"/>',
+        tea: '<path d="M6 8h12l-1 9H7z"/><path d="M18 10h2a2 2 0 0 1 0 4h-2"/><path d="M9 3v3M13 3v3"/>',
+        burger:
+          '<path d="M4 12h16"/><path d="M5 12a7 5 0 0 1 14 0"/><path d="M6 16h12"/><path d="M5 19h14"/>',
+        special:
+          '<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',
+        icecream:
+          '<path d="M8 5a4 4 0 0 1 8 0c0 2-1 3-1 3H9s-1-1-1-3z"/><path d="M9 8l3 12M15 8l-3 12"/><path d="M10 20h4"/>',
+        fries:
+          '<path d="M6 14l-1-8h14l-1 8"/><path d="M6 14l-1 5h14l-1-5"/><path d="M10 6V4M12 6V3M14 6V4"/>',
+        sandwich:
+          '<path d="M3 10h18l-2 8H5z"/><path d="M5 10l-1-3h16l-1 3"/><path d="M7 13h10M8 16h8"/>',
+        soup: '<path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M4 11V9h16v2"/><path d="M8 5v3M12 4v4M16 5v3"/>',
+        noodle:
+          '<path d="M4 9h16M4 13h16M4 17h10"/><path d="M8 7l2 14M14 7l-1 12"/><ellipse cx="18" cy="19" rx="3" ry="2"/>',
+        fish: '<path d="M20 12c0-3-2-5-7-5H5l2 5-2 5h8c5 0 7-2 7-5z"/><circle cx="16" cy="12" r="1"/>',
+        beef: '<path d="M17 5a5 5 0 0 0-10 0c0 3 2 5 5 7 3-2 5-4 5-7z"/><path d="M7 5c-2 2-3 5-1 8"/><path d="M17 5c2 2 3 5 1 8"/>',
+        juice:
+          '<rect x="8" y="3" width="8" height="17" rx="1"/><path d="M7 11h10"/><path d="M8 3l-1 5h10l-1-5"/><path d="M11 20l-1 1h4l-1-1"/>',
+        soda: '<path d="M7 3h10l-1 18H8z"/><path d="M6 7h12"/><circle cx="12" cy="13" r="1"/>',
+        cake: '<path d="M4 15h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 11h16v4H4z"/><path d="M6 11V7M10 11V7M14 11V7M18 11V7"/><path d="M6 7l3-3 3 3 3-3 3 3"/>',
+        candy:
+          '<path d="M8 8l-3 3 3 3 3-3z"/><path d="M16 8l3 3-3 3-3-3z"/><circle cx="12" cy="8" r="1"/><circle cx="12" cy="16" r="1"/>',
+        grocery:
+          '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        medicine:
+          '<path d="M10 2h4v4h-4z"/><path d="M4 14h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 10v4"/><path d="M10 14h4"/>',
+        egg: '<ellipse cx="12" cy="13" rx="5" ry="7" transform="rotate(15,12,13)"/><path d="M9 9l6 8"/>',
+        milk: '<rect x="8" y="2" width="8" height="20" rx="2"/><path d="M10 2l-1 4h6l-1-4"/><circle cx="12" cy="13" r="2"/>',
+        load: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="8" y1="6" x2="16" y2="6"/>',
+        water:
+          '<path d="M12 3l-4 8c-1 2-1 4 0 6a5 5 0 0 0 8 0c1-2 1-4 0-6z"/><path d="M12 11v3"/><circle cx="12" cy="16" r="1"/>',
+        veggie:
+          '<path d="M18 6a5 5 0 0 0-7 3l-5 8a2 2 0 0 0 2 2l8-5a5 5 0 0 0 2-8z"/><path d="M14 10l-8 8"/>',
+        combo:
+          '<path d="M12 2l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z"/><circle cx="12" cy="10" r="2" fill="currentColor"/>',
+      };
+
+      (async () => {
+        await TTShell.init("products.html");
+        await refreshAll();
+
+        document.getElementById("addProdBtn").onclick = () => openProdModal();
+        document.getElementById("manageCatsBtn").onclick = () => openCatModal();
+        document.getElementById("searchInput").oninput = renderProducts;
+        document.getElementById("categoryFilter").onchange = renderProducts;
+        document.getElementById("prodForm").onsubmit = saveProd;
+        document.getElementById("catForm").onsubmit = saveCat;
+        document.getElementById("selectAll").onchange = toggleSelectAll;
+        document.getElementById("bulkShowBtn").onclick = () =>
+          bulkSetAvailable(1);
+        document.getElementById("bulkHideBtn").onclick = () =>
+          bulkSetAvailable(0);
+        document.getElementById("bulkDeleteBtn").onclick = bulkDelete;
+        document.getElementById("bulkClearBtn").onclick = clearSelection;
+        document.getElementById("bulkCategorySelect").onchange =
+          bulkMoveCategory;
+        renderIconPicker();
+      })();
+
+      function ttConfirm(msg, type = "danger") {
+        return new Promise((resolve) => {
+          const m = document.getElementById("confirmModal");
+          document.getElementById("confirmMsg").textContent = msg;
+          const icon = m.querySelector(".confirm-modal-icon");
+          icon.className = "confirm-modal-icon " + type;
+          icon.textContent = type === "info" ? "ℹ️" : "⚠️";
+          document.getElementById("confirmOkBtn").style.background =
+            type === "info" ? "var(--tt-primary)" : "var(--tt-danger)";
+          document.getElementById("confirmOkBtn").textContent =
+            type === "info" ? "OK" : "Delete";
+          m.classList.add("show");
+          const close = (v) => {
+            m.classList.remove("show");
+            resolve(v);
+          };
+          m.querySelector(".btn-secondary").onclick = () => close(false);
+          m.querySelector(".btn-primary").onclick = () => close(true);
+          m.onclick = (e) => {
+            if (e.target === m) close(false);
+          };
+        });
+      }
+
+      async function refreshAll() {
+        [allProducts, allCats] = await Promise.all([
+          TT.listProducts(),
+          TT.listCategories(),
+        ]);
+        const catOptions = allCats
+          .map(
+            (c) =>
+              `<option value="${c.id}">${categoryLabel(c)} ${TTfmt.escape(c.name)}</option>`,
+          )
+          .join("");
+        document.getElementById("categoryFilter").innerHTML =
+          '<option value="">All categories</option>' + catOptions;
+        document.getElementById("pCategory").innerHTML =
+          '<option value="">— None —</option>' + catOptions;
+        document.getElementById("bulkCategorySelect").innerHTML =
+          '<option value="">Move to category…</option><option value="0">Uncategorized</option>' +
+          catOptions;
+        renderProducts();
+        renderCats();
+      }
+
+      function renderProducts() {
+        const q = document.getElementById("searchInput").value.toLowerCase();
+        const cat = document.getElementById("categoryFilter").value;
+        let list = allProducts;
+        if (q)
+          list = list.filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              (p.description || "").toLowerCase().includes(q),
+          );
+        if (cat) list = list.filter((p) => String(p.category_id) === cat);
+        visibleProductIds = list.map((p) => Number(p.id));
+        const grid = document.getElementById("productGrid");
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="empty-state" style="grid-column:1/-1;">No products found. Click "+ Add product" to start.</div>';
+          updateBulkBar();
+          return;
+        }
+        grid.innerHTML = list
+          .map((p) => {
+            const cat = allCats.find((c) => c.id == p.category_id);
+            const stockKind =
+              p.stock <= 0 ? "out" : p.stock <= p.stock_alert ? "low" : "";
+            const selected = selectedProducts.has(Number(p.id));
+            return `<div class="prod-card ${p.is_available ? "" : "unavailable"} ${selected ? "selected" : ""}">
+      <input class="prod-select" type="checkbox" ${selected ? "checked" : ""} onchange="toggleProductSelection(${p.id}, this.checked)" aria-label="Select ${TTfmt.escape(p.name)}" />
+      <div class="prod-card-img">${productImage(p, cat)}</div>
+      <div class="prod-card-body">
+        <div class="prod-card-cat">${cat ? categoryMark(cat, true) + " " + TTfmt.escape(cat.name) : "Uncategorized"}</div>
+        <div class="prod-card-name">${TTfmt.escape(p.name)}</div>
+        <div class="prod-card-desc">${TTfmt.escape(p.description || "")}</div>
+        <div class="prod-card-foot">
+          <div class="prod-card-price">${TTfmt.money(p.price)}</div>
+          <div class="prod-card-stock ${stockKind}">${p.track_stock ? `${p.stock} left` : "Unlimited"}</div>
+        </div>
+      </div>
+      <div class="prod-card-actions">
+        <button class="btn-secondary small" onclick="editProd(${p.id})">Edit</button>
+        <button class="btn-secondary small" onclick="toggleAvail(${p.id})">${p.is_available ? "Hide" : "Show"}</button>
+        <button class="btn-danger small" onclick="delProd(${p.id})">Delete</button>
+      </div>
+    </div>`;
+          })
+          .join("");
+        updateBulkBar();
+      }
+
+      function renderCats() {
+        const list = document.getElementById("catList");
+        list.innerHTML = allCats
+          .map(
+            (c) => `
+    <div class="cat-row">
+      <div class="cat-mark">${categoryMark(c)}</div>
+      <div><div class="cat-row-name">${TTfmt.escape(c.name)}</div><div class="cat-row-meta">${c.image_url ? "External image" : c.icon_key ? "Built-in SVG" : c.emoji ? "Emoji" : "Default icon"}</div></div>
+      <div style="display:flex;gap:6px;"><button class="btn-secondary small" onclick="editCat(${c.id})">Edit</button><button class="btn-danger small" onclick="delCat(${c.id})">Delete</button></div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function productImage(p, cat) {
+        if (p.image_url) return `<img src="${p.image_url}" alt="">`;
+        if (cat?.image_url)
+          return `<img class="cat-icon-img" src="${cat.image_url}" alt="">`;
+        if (cat?.icon_key) return svgIcon(cat.icon_key);
+        return cat?.emoji || "🍽️";
+      }
+      function categoryMark(c, inline = false) {
+        if (c?.image_url)
+          return `<img class="cat-icon-img" src="${c.image_url}" alt="">`;
+        if (c?.icon_key) return svgIcon(c.icon_key, inline ? 14 : 23);
+        return c?.emoji || "📦";
+      }
+      function categoryLabel(c) {
+        return c?.emoji || (c?.icon_key ? "◉" : c?.image_url ? "▣" : "");
+      }
+      function svgIcon(key, size = 23) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATEGORY_ICONS[key] || CATEGORY_ICONS.meals}</svg>`;
+      }
+
+      function toggleProductSelection(id, checked) {
+        id = Number(id);
+        checked ? selectedProducts.add(id) : selectedProducts.delete(id);
+        renderProducts();
+      }
+      function toggleSelectAll(e) {
+        visibleProductIds.forEach((id) =>
+          e.target.checked
+            ? selectedProducts.add(id)
+            : selectedProducts.delete(id),
+        );
+        renderProducts();
+      }
+      function clearSelection() {
+        selectedProducts.clear();
+        document.getElementById("selectAll").checked = false;
+        renderProducts();
+      }
+      function selectedIds() {
+        return Array.from(selectedProducts);
+      }
+      function updateBulkBar() {
+        const n = selectedProducts.size;
+        document.getElementById("bulkCount").textContent = `${n} selected`;
+        document.getElementById("bulkBar").classList.toggle("show", n > 0);
+        document.getElementById("selectAll").checked =
+          visibleProductIds.length > 0 &&
+          visibleProductIds.every((id) => selectedProducts.has(id));
+      }
+      async function bulkSetAvailable(v) {
+        const ids = selectedIds();
+        if (!ids.length) return;
+        try {
+          await TT.bulkSetAvailable(ids, v);
+          clearSelection();
+          await refreshAll();
+          ttToast(v ? "Products shown on kiosk" : "Products hidden from kiosk");
+        } catch (e) {
+          ttToast(e.message, "error");
+        }
+      }
+      async function bulkMoveCategory(e) {
+        const val = e.target.value;
+        if (val === "") return;
+        const ids = selectedIds();
+        if (!ids.length) return;
+        try {
+          await TT.bulkSetCategory(ids, val === "0" ? null : Number(val));
+          e.target.value = "";
+          clearSelection();
+          await refreshAll();
+          ttToast("Products moved");
+        } catch (err) {
+          ttToast(err.message, "error");
+        }
+      }
+      async function bulkDelete() {
+        const ids = selectedIds();
+        if (!ids.length) return;
+        if (
+          !(await ttConfirm(
+            `Delete ${ids.length} selected product(s)? This cannot be undone.`,
+          ))
+        )
+          return;
+        try {
+          await TT.bulkDeleteProducts(ids);
+          clearSelection();
+          await refreshAll();
+          ttToast("Selected products deleted");
+        } catch (e) {
+          ttToast(e.message, "error");
+        }
+      }
+
+      function openProdModal(p = null) {
+        document.getElementById("prodModalTitle").textContent = p
+          ? "Edit product"
+          : "Add product";
+        document.getElementById("pId").value = p?.id || "";
+        document.getElementById("pName").value = p?.name || "";
+        document.getElementById("pDesc").value = p?.description || "";
+        document.getElementById("pPrice").value = p?.price || "";
+        document.getElementById("pCategory").value = p?.category_id || "";
+        document.getElementById("pStock").value = p?.stock ?? 0;
+        document.getElementById("pStockAlert").value = p?.stock_alert ?? 5;
+        document.getElementById("pTrackStock").checked = p
+          ? !!Number(p.track_stock)
+          : true;
+        document.getElementById("pAvailable").checked = p
+          ? !!Number(p.is_available)
+          : true;
+        document.getElementById("pImageUrl").value = p?.image_url || "";
+        const hasImg = !!p?.image_url;
+        document.getElementById("pImagePreview").innerHTML = hasImg
+          ? `<img src="${p.image_url}" style="max-width:120px;border-radius:8px;">`
+          : "";
+        document.getElementById("pRemoveImage").style.display = hasImg
+          ? ""
+          : "none";
+        variantData = [];
+        if (p?.variants && p.variants.length) {
+          const groups = {};
+          p.variants.forEach((v) => {
+            if (!groups[v.group_label]) groups[v.group_label] = [];
+            groups[v.group_label].push(v);
+          });
+          Object.entries(groups).forEach(([label, opts]) => {
+            variantData.push({
+              group_label: label,
+              options: opts.map((o) => ({
+                option_label: o.option_label,
+                price: Number(o.price),
+                is_default: Number(o.is_default),
+              })),
+            });
+          });
+        }
+        addonData = [];
+        if (p?.addons && p.addons.length) {
+          addonData = p.addons.map((a) => ({
+            name: a.name,
+            price: Number(a.price),
+            is_active: Number(a.is_active),
+          }));
+        }
+        renderVariants();
+        renderAddons();
+        document.getElementById("prodModal").classList.add("show");
+      }
+      async function removeProdImage() {
+        const oldUrl = document.getElementById("pImageUrl").value;
+        document.getElementById("pImageUrl").value = "";
+        document.getElementById("pImagePreview").innerHTML = "";
+        document.getElementById("pRemoveImage").style.display = "none";
+        document.getElementById("pImageFile").value = "";
+        if (oldUrl) {
+          try {
+            await TT.deleteImage(oldUrl);
+          } catch (e) {}
+        }
+      }
+      function closeProdModal() {
+        document.getElementById("prodModal").classList.remove("show");
+        variantData = [];
+        addonData = [];
+      }
+      function editProd(id) {
+        openProdModal(allProducts.find((p) => Number(p.id) === Number(id)));
+      }
+      async function toggleAvail(id) {
+        try {
+          await TT.toggleAvailable(id);
+          await refreshAll();
+          ttToast("Updated");
+        } catch (e) {
+          ttToast(e.message, "error");
+        }
+      }
+      async function delProd(id) {
+        if (!(await ttConfirm("Delete this product? This cannot be undone.")))
+          return;
+        try {
+          await TT.deleteProduct(id);
+          selectedProducts.delete(Number(id));
+          await refreshAll();
+          ttToast("Deleted");
+        } catch (e) {
+          ttToast(e.message, "error");
+        }
+      }
+      async function saveProd(e) {
+        e.preventDefault();
+        let image_url = document.getElementById("pImageUrl").value;
+        const file = document.getElementById("pImageFile").files[0];
+        if (file) {
+          try {
+            const r = await TT.upload(file, "products");
+            image_url = r.url;
+          } catch (e2) {
+            ttToast(e2.message, "error");
+            return;
+          }
+        }
+        const body = {
+          id: Number(document.getElementById("pId").value) || 0,
+          name: document.getElementById("pName").value.trim(),
+          description: document.getElementById("pDesc").value.trim(),
+          price: Number(document.getElementById("pPrice").value),
+          category_id:
+            Number(document.getElementById("pCategory").value) || null,
+          stock: Number(document.getElementById("pStock").value),
+          stock_alert: Number(document.getElementById("pStockAlert").value),
+          track_stock: document.getElementById("pTrackStock").checked ? 1 : 0,
+          is_available: document.getElementById("pAvailable").checked ? 1 : 0,
+          image_url,
+        };
+        const variantsPayload = getVariantPayload();
+        if (variantsPayload) body.variants = variantsPayload;
+        const addonsPayload = getAddonPayload();
+        if (addonsPayload) body.addons = addonsPayload;
+        try {
+          await TT.saveProduct(body);
+          closeProdModal();
+          await refreshAll();
+          ttToast("Saved");
+        } catch (e2) {
+          ttToast(e2.message, "error");
+        }
+      }
+
+      function openCatModal() {
+        resetCatForm();
+        document.getElementById("catModal").classList.add("show");
+      }
+      function closeCatModal() {
+        document.getElementById("catModal").classList.remove("show");
+      }
+      function renderIconPicker() {
+        document.getElementById("iconPicker").innerHTML = Object.keys(
+          CATEGORY_ICONS,
+        )
+          .map(
+            (k) =>
+              `<button type="button" class="icon-choice" data-key="${k}" onclick="selectIcon('${k}')">${svgIcon(k)}</button>`,
+          )
+          .join("");
+      }
+      function selectIcon(key) {
+        selectedIconKey = key;
+        document.getElementById("cIconKey").value = key;
+        document
+          .querySelectorAll(".icon-choice")
+          .forEach((b) => b.classList.toggle("active", b.dataset.key === key));
+        if (!document.getElementById("cImageUrl").value)
+          document.getElementById("catImagePreview").innerHTML = svgIcon(key);
+      }
+      function resetCatForm() {
+        document.getElementById("cId").value = "";
+        document.getElementById("cName").value = "";
+        document.getElementById("cEmoji").value = "";
+        document.getElementById("cIconKey").value = "";
+        document.getElementById("cImageUrl").value = "";
+        document.getElementById("cImageFile").value = "";
+        selectedIconKey = "";
+        document.getElementById("catSaveBtn").textContent = "Add category";
+        document.getElementById("catImagePreview").innerHTML = "📦";
+        document.getElementById("cRemoveImage").style.display = "none";
+        document
+          .querySelectorAll(".icon-choice")
+          .forEach((b) => b.classList.remove("active"));
+      }
+      async function removeCatImage() {
+        const oldUrl = document.getElementById("cImageUrl").value;
+        document.getElementById("cImageUrl").value = "";
+        document.getElementById("cImageFile").value = "";
+        document.getElementById("cRemoveImage").style.display = "none";
+        if (document.getElementById("cIconKey").value) {
+          document.getElementById("catImagePreview").innerHTML = svgIcon(
+            document.getElementById("cIconKey").value,
+          );
+        } else if (document.getElementById("cEmoji").value) {
+          document.getElementById("catImagePreview").textContent =
+            document.getElementById("cEmoji").value;
+        } else {
+          document.getElementById("catImagePreview").innerHTML = "📦";
+        }
+        if (oldUrl) {
+          try {
+            await TT.deleteImage(oldUrl);
+          } catch (e) {}
+        }
+      }
+      function editCat(id) {
+        const c = allCats.find((x) => Number(x.id) === Number(id));
+        if (!c) return;
+        document.getElementById("cId").value = c.id;
+        document.getElementById("cName").value = c.name || "";
+        document.getElementById("cEmoji").value = c.emoji || "";
+        document.getElementById("cIconKey").value = c.icon_key || "";
+        document.getElementById("cImageUrl").value = c.image_url || "";
+        document.getElementById("catSaveBtn").textContent = "Save category";
+        if (c.icon_key) selectIcon(c.icon_key);
+        else
+          document
+            .querySelectorAll(".icon-choice")
+            .forEach((b) => b.classList.remove("active"));
+        document.getElementById("catImagePreview").innerHTML = categoryMark(c);
+        document.getElementById("cRemoveImage").style.display = c.image_url
+          ? ""
+          : "none";
+      }
+      async function saveCat(e) {
+        e.preventDefault();
+        const name = document.getElementById("cName").value.trim();
+        if (!name) return;
+        let image_url = document.getElementById("cImageUrl").value;
+        const file = document.getElementById("cImageFile").files[0];
+        if (file) {
+          try {
+            const r = await TT.upload(file, "categories");
+            image_url = r.url;
+          } catch (e2) {
+            ttToast(e2.message, "error");
+            return;
+          }
+        }
+        const payload = {
+          id: Number(document.getElementById("cId").value) || 0,
+          name,
+          emoji: document.getElementById("cEmoji").value.trim(),
+          icon_key: document.getElementById("cIconKey").value,
+          image_url,
+        };
+        try {
+          await TT.saveCategory(payload);
+          resetCatForm();
+          await refreshAll();
+          ttToast(payload.id ? "Category updated" : "Category added");
+        } catch (e2) {
+          ttToast(e2.message, "error");
+        }
+      }
+      async function delCat(id) {
+        if (
+          !(await ttConfirm(
+            "Delete this category? Products in this category will become uncategorized.",
+          ))
+        )
+          return;
+        try {
+          await TT.deleteCategory(id);
+          await refreshAll();
+          ttToast("Deleted");
+        } catch (e) {
+          ttToast(e.message, "error");
+        }
+      }
+    </script>
+  
+</body>
+</html>

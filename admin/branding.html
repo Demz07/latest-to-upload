@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branding & Theme · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900001" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<style>
+.img-delete-btn {
+  display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+  padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;
+  border:1px solid #fca5a5; background:#fef2f2; color:#DC2626;
+  cursor:pointer; transition:background .15s, border-color .15s;
+}
+.img-delete-btn:hover { background:#fee2e2; border-color:#DC2626; }
+.img-delete-btn:active { background:#fecaca; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page-head">
+        <h2>Branding & Theme</h2>
+        <p class="page-sub">Change store identity, system name, logo, colors, typography, and kiosk loading screen.</p>
+      </div>
+
+      <form id="brandForm" autocomplete="off">
+        <section class="card">
+          <header class="card-head"><div><h3>System identity</h3><p class="card-sub">White-label the app name and logo.</p></div></header>
+          <div class="row-2">
+            <div class="field"><label>System name</label><input id="platform_name" maxlength="80" /></div>
+            <div class="field"><label>System tagline</label><input id="platform_tagline" maxlength="160" /></div>
+          </div>
+          <div class="brand-upload-row">
+            <div class="brand-preview" id="platformLogoPreview">T</div>
+            <div class="field grow"><label>System logo</label><input id="platformLogoFile" type="file" accept="image/*" /><input id="platform_logo_url" type="hidden" /><p class="card-sub">Optional. Square PNG/JPG recommended.</p><button type="button" class="img-delete-btn" id="removePlatformLogo" style="display:none;" onclick="removeLogo('platform_logo_url','platformLogoPreview','platform_name')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Remove logo</button></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><div><h3>Store identity</h3><p class="card-sub">Shown in admin, kiosk, receipts, and order tracking.</p></div></header>
+          <div class="row-2">
+            <div class="field"><label>Store name</label><input id="store_name" required /></div>
+            <div class="field"><label>Tagline</label><input id="tagline" /></div>
+          </div>
+          <div class="field"><label>Address</label><input id="store_address" /></div>
+          <div class="row-2">
+            <div class="field"><label>Phone</label><input id="store_phone" /></div>
+            <div class="field"><label>Receipt footer</label><input id="receipt_footer" /></div>
+          </div>
+          <div class="brand-upload-row">
+            <div class="brand-preview large" id="logoPreview">S</div>
+            <div class="field grow"><label>Store logo</label><input id="logoFile" type="file" accept="image/*" /><input id="logo_url" type="hidden" /><button type="button" class="img-delete-btn" id="removeStoreLogo" style="display:none;" onclick="removeLogo('logo_url','logoPreview','store_name')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Remove logo</button></div>
+          </div>
+          <div class="field"><label>Kiosk URL (for QR code)</label><input id="kiosk_url" placeholder="https://yourdomain.com/kiosk/" /><p class="card-sub">Set this so the BYOD QR code works on any device. Leave empty to auto-detect.</p></div>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><div><h3>Colors & typography</h3><p class="card-sub">Applies across admin, login, and customer screens.</p></div></header>
+          <div class="row-3">
+            <div class="field"><label>Primary</label><div class="color-row"><input type="color" id="theme_primary"><input id="theme_primary_hex"></div></div>
+            <div class="field"><label>Accent</label><div class="color-row"><input type="color" id="theme_accent"><input id="theme_accent_hex"></div></div>
+            <div class="field"><label>Background</label><div class="color-row"><input type="color" id="theme_bg"><input id="theme_bg_hex"></div></div>
+          </div>
+          <div class="row-4">
+            <div class="field"><label>UI style</label><select id="theme_style"><option value="clean">Clean professional</option><option value="neomorphism">Neomorphism soft UI</option><option value="minimalist">Traditional Minimalism</option></select></div>
+            <div class="field"><label>Universal hover color</label><div class="color-row"><input type="color" id="btn_hover_color"><input id="btn_hover_color_hex"></div><label class="checkbox mini-check"><input type="checkbox" id="btn_glow"> <span>Button glow / shadow</span></label><div class="color-row glow-color-row"><input type="color" id="btn_glow_color"><input id="btn_glow_color_hex" placeholder="#C53030"></div></div>
+            <div class="field"><label>Font style</label><select id="font_family"><option>Inter</option><option>Plus Jakarta Sans</option><option>System UI</option><option>Segoe UI</option><option>Arial</option><option>Verdana</option><option>Georgia</option></select></div>
+            <div class="field"><label>Base font size</label><select id="font_size_base"><option value="12">Compact — 12px</option><option value="14">Default — 14px</option><option value="16">Large — 16px</option><option value="18">Extra large — 18px</option><option value="20">Kiosk bold — 20px</option></select></div>
+          </div>
+          <div id="themePreview" class="theme-live-preview">
+            <div class="theme-preview-card">
+              <div class="theme-preview-img">🍽️</div>
+              <b>Chicken Adobo Rice</b><small>Filipino classic on rice</small>
+              <div class="theme-preview-foot"><strong id="previewPrice">₱135.00</strong><button type="button" id="previewBtn">Add to cart</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><div><h3>Kiosk loading screen</h3><p class="card-sub">A quick brand flash while menu data loads.</p></div></header>
+          <div class="row-2"><div class="field"><label>Loading title</label><input id="loading_text" /></div><div class="field"><label>Loading subtitle</label><input id="loading_subtext" /></div></div>
+          <div class="row-2"><div class="field"><label>Loading background</label><div class="color-row"><input type="color" id="loading_bg_color"><input id="loading_bg_color_hex"></div></div><div class="field"><label>Loading accent</label><div class="color-row"><input type="color" id="loading_accent_color"><input id="loading_accent_color_hex"></div></div></div>
+          <div class="brand-upload-row"><div class="brand-preview" id="loadingLogoPreview">L</div><div class="field grow"><label>Loading logo/image</label><input id="loadingLogoFile" type="file" accept="image/*" /><input id="loading_logo_url" type="hidden" /><button type="button" class="img-delete-btn" id="removeLoadingLogo" style="display:none;" onclick="removeLogo('loading_logo_url','loadingLogoPreview','platform_name')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Remove logo</button></div></div>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><div><h3>Tax & currency</h3></div></header>
+          <div class="row-3"><div class="field"><label>Currency symbol</label><input id="currency" /></div><div class="field"><label>VAT rate</label><input type="number" id="vat_rate" step="0.0001" min="0" max="1" /></div><label class="checkbox" style="margin-top:28px;"><input type="checkbox" id="vat_enabled"> <span>Charge VAT</span></label></div>
+        </section>
+
+        <div class="save-bar"><span id="saveStatus" class="save-bar-status"></span><button type="submit" id="saveBtn" class="btn-primary">Save changes</button></div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900001"></script>
+<script src="../assets/js/shell.js?v=1779900001"></script>
+<script>
+let store = null;
+const $ = id => document.getElementById(id);
+
+(async function init(){
+  await TTShell.init('branding.html');
+  store = TTShell.store;
+  fillForm(store);
+  wireInputs();
+  updatePreview();
+})();
+
+function fillForm(s){
+  const text = {
+    platform_name:'TapTapos', platform_tagline:'', store_name:'', tagline:'', store_address:'', store_phone:'', receipt_footer:'', currency:'₱',
+    loading_text:'Preparing your kiosk', loading_subtext:'Please wait a moment.'
+  };
+  Object.keys(text).forEach(k => { if ($(k)) $(k).value = s[k] || text[k]; });
+  if ($('kiosk_url')) $('kiosk_url').value = s.kiosk_url || '';
+  ['platform_logo_url','logo_url','loading_logo_url'].forEach(k => $(k).value = s[k] || '');
+  setColor('theme_primary', s.theme_primary || '#C53030'); setColor('theme_accent', s.theme_accent || '#F59E0B'); setColor('theme_bg', s.theme_bg || '#FAFAF7');
+  setColor('btn_hover_color', s.btn_hover_color || '#9B2222'); setColor('loading_bg_color', s.loading_bg_color || s.theme_bg || '#FAFAF7'); setColor('loading_accent_color', s.loading_accent_color || s.theme_primary || '#C53030');
+  $('theme_style').value = s.theme_style || 'clean'; $('font_family').value = s.font_family || 'Inter'; $('font_size_base').value = String(s.font_size_base || 14);
+  $('btn_glow').checked = Number(s.btn_glow ?? 1) === 1; $('btn_glow_color').value = s.btn_glow_color || s.theme_primary || '#C53030'; $('btn_glow_color_hex').value = $('btn_glow_color').value; $('vat_enabled').checked = !!Number(s.vat_enabled); $('vat_rate').value = Number(s.vat_rate || 0.12);
+  renderImage('platformLogoPreview', s.platform_logo_url, s.platform_name || 'T'); renderImage('logoPreview', s.logo_url, s.store_name || 'S'); renderImage('loadingLogoPreview', s.loading_logo_url, s.platform_name || 'L');
+  document.getElementById('removePlatformLogo').style.display = s.platform_logo_url ? '' : 'none';
+  document.getElementById('removeStoreLogo').style.display = s.logo_url ? '' : 'none';
+  document.getElementById('removeLoadingLogo').style.display = s.loading_logo_url ? '' : 'none';
+}
+
+function wireInputs(){
+  ['theme_primary','theme_accent','theme_bg','btn_hover_color','loading_bg_color','loading_accent_color'].forEach(k => {
+    $(k).addEventListener('input', () => { $(k+'_hex').value = $(k).value; updatePreview(); });
+    $(k+'_hex').addEventListener('input', () => { $(k).value = $(k+'_hex').value; updatePreview(); });
+  });
+  ['theme_style','font_family','font_size_base'].forEach(k => $(k).addEventListener('change', updatePreview));
+  $('btn_glow').addEventListener('change', updatePreview);
+  filePreview('platformLogoFile','platformLogoPreview','platform_name'); filePreview('logoFile','logoPreview','store_name'); filePreview('loadingLogoFile','loadingLogoPreview','platform_name');
+  removeLogoOnFile('platformLogoFile', 'platform_logo_url', 'removePlatformLogo');
+  removeLogoOnFile('logoFile', 'logo_url', 'removeStoreLogo');
+  removeLogoOnFile('loadingLogoFile', 'loading_logo_url', 'removeLoadingLogo');
+  $('brandForm').addEventListener('submit', saveBranding);
+}
+
+function updatePreview(){
+  const root = document.documentElement;
+  const primary = $('theme_primary').value;
+  const accent = $('theme_accent').value;
+  const bg = $('theme_bg').value;
+  root.style.setProperty('--tt-primary', primary);
+  root.style.setProperty('--tt-primary-dark', darkenHexLocal(primary, 0.15));
+  root.style.setProperty('--tt-primary-soft', `color-mix(in srgb, ${primary} 13%, #ffffff)`);
+  root.style.setProperty('--tt-accent', accent);
+  root.style.setProperty('--tt-accent-dark', darkenHexLocal(accent, 0.15));
+  root.style.setProperty('--tt-bg', bg);
+  root.style.setProperty('--tt-card', `color-mix(in srgb, ${bg} 18%, #ffffff)`);
+  root.style.setProperty('--tt-line', `color-mix(in srgb, ${primary} 16%, #dddddd)`);
+  root.style.setProperty('--tt-line-2', `color-mix(in srgb, ${primary} 8%, #f5f5f5)`);
+  root.style.setProperty('--tt-hover', $('btn_hover_color').value);
+  root.style.setProperty('--tt-glow-color', $('btn_glow_color').value);
+  document.body.classList.toggle('theme-neomorphism', $('theme_style').value === 'neomorphism');
+  document.body.classList.toggle('theme-minimalist', $('theme_style').value === 'minimalist');
+    document.body.classList.toggle('no-button-glow', !$('btn_glow').checked);
+  root.style.setProperty('--tt-font', fontStack($('font_family').value)); root.style.setProperty('--tt-base-font-size', $('font_size_base').value + 'px');
+  $('themePreview').style.background = $('theme_bg').value; $('previewPrice').style.color = $('theme_primary').value; $('previewBtn').style.background = $('theme_primary').value;
+}
+
+async function saveBranding(e){
+  e.preventDefault();
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…'; $('saveStatus').textContent = '';
+  try {
+    const logo_url = await uploadMaybe('logoFile','logo_url','logos');
+    const platform_logo_url = await uploadMaybe('platformLogoFile','platform_logo_url','logos');
+    const loading_logo_url = await uploadMaybe('loadingLogoFile','loading_logo_url','logos');
+    const payload = {
+      platform_name: $('platform_name').value.trim() || 'TapTapos', platform_tagline: $('platform_tagline').value.trim(), platform_logo_url,
+      store_name: $('store_name').value.trim(), tagline: $('tagline').value.trim(), store_address: $('store_address').value.trim(), store_phone: $('store_phone').value.trim(), receipt_footer: $('receipt_footer').value.trim(), logo_url,
+      theme_primary: $('theme_primary').value, theme_accent: $('theme_accent').value, theme_bg: $('theme_bg').value, theme_style: $('theme_style').value, btn_hover_color: $('btn_hover_color').value, btn_glow: $('btn_glow').checked ? 1 : 0, btn_glow_color: $('btn_glow_color').value, font_family: $('font_family').value, font_size_base: Number($('font_size_base').value),
+      kiosk_url: $('kiosk_url').value.trim(), loading_text: $('loading_text').value.trim(), loading_subtext: $('loading_subtext').value.trim(), loading_logo_url, loading_bg_color: $('loading_bg_color').value, loading_accent_color: $('loading_accent_color').value,
+      currency: $('currency').value.trim() || '₱', vat_enabled: $('vat_enabled').checked ? 1 : 0, vat_rate: Number($('vat_rate').value || 0)
+    };
+    const saved = await TT.updateStore(payload);
+    store = saved; TTShell.store = saved; TTShell.applyTheme(saved); TTShell.renderShell('branding.html'); TTShell.bindShellEvents(); fillForm(saved); updatePreview();
+    $('saveStatus').textContent = 'Saved successfully'; ttToast('Branding saved');
+  } catch(err) { $('saveStatus').textContent = err.message || 'Save failed'; ttToast(err.message || 'Save failed','error'); }
+  finally { btn.disabled = false; btn.textContent = 'Save changes'; }
+}
+
+async function uploadMaybe(fileId, hiddenId, bucket){ const f=$(fileId).files[0]; if(!f) return $(hiddenId).value || ''; const r=await TT.upload(f,bucket); $(hiddenId).value=r.url; return r.url; }
+function setColor(k,v){ $(k).value=v; $(k+'_hex').value=v; }
+function renderImage(id,url,fallback){ const el=$(id); if(url) el.innerHTML=`<img src="${url}" alt="">`; else el.textContent=String(fallback||'T')[0].toUpperCase(); }
+function filePreview(fileId, previewId, fallbackId){ $(fileId).addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $(previewId).innerHTML=`<img src="${r.result}" alt="">`; }; r.readAsDataURL(f); }); }
+
+async function removeLogo(hiddenId, previewId, fallbackId) {
+  const oldUrl = $(hiddenId).value;
+  $(hiddenId).value = '';
+  $(previewId).innerHTML = String($(fallbackId)?.value || 'T')[0].toUpperCase();
+  const map = { 'platform_logo_url': 'removePlatformLogo', 'logo_url': 'removeStoreLogo', 'loading_logo_url': 'removeLoadingLogo' };
+  $(map[hiddenId]).style.display = 'none';
+  if (oldUrl) { try { await TT.deleteImage(oldUrl); } catch (e) {} }
+}
+function removeLogoOnFile(fileId, hiddenId, removeBtnId) {
+  $(fileId).addEventListener('change', e => {
+    if (e.target.files[0]) {
+      $(hiddenId).value = '';
+      $(removeBtnId).style.display = 'none';
+    }
+  });
+}
+
+function darkenHexLocal(hex, amount = 0.15) {
+  try {
+    const clean = String(hex || '#C53030').replace('#','');
+    const n = parseInt(clean.length === 3 ? clean.split('').map(x=>x+x).join('') : clean, 16);
+    const r = Math.max(0, Math.round(((n >> 16) & 255) * (1 - amount)));
+    const g = Math.max(0, Math.round(((n >> 8) & 255) * (1 - amount)));
+    const b = Math.max(0, Math.round((n & 255) * (1 - amount)));
+    return '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+  } catch { return '#9B2222'; }
+}
+
+</script>
+
+</body>
+</html>

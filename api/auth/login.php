@@ -1,0 +1,20 @@
+<?php
+require __DIR__ . '/../_bootstrap.php';
+tt_require_method('POST');
+$in = tt_input();
+$email = strtolower(tt_str($in['email'] ?? '', 255));
+$password = (string)($in['password'] ?? '');
+if ($email === '' || $password === '') tt_fail('invalid_input', 'Email and password are required.', 422);
+$db = tt_db();
+$stmt = $db->prepare('SELECT id, email, password_hash, full_name FROM accounts WHERE email = ? LIMIT 1');
+$stmt->execute([$email]);
+$account = $stmt->fetch();
+if (!$account || !password_verify($password, $account['password_hash'])) tt_fail('invalid_credentials', 'Wrong email or password.', 401);
+$stores = $db->prepare('SELECT s.id FROM account_stores ast JOIN stores s ON s.id = ast.store_id WHERE ast.account_id = ? ORDER BY s.created_at DESC');
+$stores->execute([$account['id']]);
+$rows = $stores->fetchAll();
+session_regenerate_id(true);
+$_SESSION['account_id'] = (int)$account['id'];
+$_SESSION['user_id'] = (int)$account['id'];
+if (count($rows) === 1) $_SESSION['store_id'] = (int)$rows[0]['id']; else unset($_SESSION['store_id']);
+tt_ok(['id'=>(int)$account['id'],'email'=>$account['email'],'full_name'=>$account['full_name'],'stores_count'=>count($rows),'store_id'=>$_SESSION['store_id'] ?? null]);

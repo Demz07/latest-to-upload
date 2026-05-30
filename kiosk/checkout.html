@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout · TapTapos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900003" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body style="background:var(--k-bg);">
+
+<div style="max-width:520px;margin:0 auto;padding:16px;">
+  <header style="display:flex;align-items:center;gap:12px;padding:10px 0 16px;">
+    <a href="index.html" id="backLink" style="text-decoration:none;color:#555;font-size:22px;">←</a>
+    <h1 style="font-size:22px;font-weight:800;">Review & pay</h1>
+  </header>
+
+  <section style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;">
+    <h3 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;">Your items</h3>
+    <div id="items"></div>
+    <div style="border-top:2px dashed #eee;margin-top:14px;padding-top:14px;">
+      <div class="k-cart-line"><span>Subtotal</span><span id="sub">₱0.00</span></div>
+      <div class="k-cart-line" id="vatLine"><span>VAT (12%)</span><span id="vat">₱0.00</span></div>
+      <div class="k-cart-total"><span>Total</span><span id="total">₱0.00</span></div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;">
+    <h3 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;">Your details</h3>
+    <div class="k-field"><label class="k-label">Name (optional)</label><input type="text" class="k-input" id="custName" placeholder="Nickname or table name" /></div>
+    <div class="k-field"><label class="k-label">Phone (optional)</label><input type="tel" class="k-input" id="custPhone" placeholder="+63 9xx xxx xxxx" /></div>
+    <div class="k-field">
+      <label class="k-label">Order type</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="dineIn" class="k-pay-opt">🍴 Dine in</button>
+        <button type="button" id="takeOut" class="k-pay-opt selected">🥡 Take out</button>
+      </div>
+    </div>
+    <div class="k-field"><label class="k-label">Order notes (optional)</label><textarea class="k-textarea" id="notes" placeholder="e.g. no ice, less spicy"></textarea></div>
+  </section>
+
+  <section style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;">
+    <h3 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;">Payment</h3>
+    <div class="k-pay-grid" id="payGrid"></div>
+    <div id="payDetail"></div>
+    <div class="k-field" id="payRefField" style="display:none;">
+      <label class="k-label">Payment reference / confirmation note</label>
+      <input type="text" class="k-input" id="payRef" placeholder="e.g. payment reference, last 4 digits, or cashier note" />
+    </div>
+  </section>
+
+  <button class="k-checkout-btn" id="placeBtn">Place order</button>
+  <p id="err" style="color:#DC2626;text-align:center;margin-top:8px;font-size:14px;display:none;"></p>
+</div>
+
+<script src="../assets/js/api.js?v=1779900003"></script>
+<script>
+const Cart = {
+  KEY: 'taptapos_cart_v1',
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || []; } catch (e) { return []; } },
+  save(items) { localStorage.setItem(this.KEY, JSON.stringify(items)); },
+  clear() { localStorage.removeItem(this.KEY); },
+};
+
+let store, cart = Cart.load(), dine = 'take_out', pay = null;
+
+(async () => {
+  if (!cart.length) { location.href = kioskLink('index.html'); return; }
+  try {
+    const slug = kioskSlug();
+    store = slug ? await TT.getStoreBySlug(slug) : await TT.getStore();
+    kioskSetContext(store);
+    _faviconInit(store.logo_url);
+  } catch (e) { document.body.textContent = 'Failed to load.'; return; }
+  document.getElementById('backLink').href = kioskLink('index.html');
+  applyStoreTheme(store);
+
+  renderItems();
+  renderPay();
+  document.getElementById('dineIn').onclick  = () => setDine('dine_in');
+  document.getElementById('takeOut').onclick = () => setDine('take_out');
+  document.getElementById('placeBtn').onclick = place;
+})();
+
+function renderItems() {
+  const sub = cart.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+  const vatRate = Number(store.vat_rate || 0.12);
+  const vatOn = Number(store.vat_enabled);
+  const vat = vatOn ? sub * vatRate : 0;
+  document.getElementById('items').innerHTML = cart.map(it => `
+    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;">
+      <div>
+        <span style="font-weight:700;">${it.quantity}× ${TTfmt.escape(it.name)}</span>
+        ${it.variants_text ? `<div style="font-size:11px;color:#999;">${TTfmt.escape(it.variants_text)}</div>` : ''}
+      </div>
+      <div style="font-weight:700;">${TTfmt.money(it.unit_price * it.quantity, '₱')}</div>
+    </div>
+  `).join('');
+  document.getElementById('sub').textContent  = TTfmt.money(sub, '₱');
+  document.getElementById('vat').textContent  = TTfmt.money(vat, '₱');
+  document.getElementById('total').textContent = TTfmt.money(sub + vat, '₱');
+  document.getElementById('vatLine').style.display = vatOn ? '' : 'none';
+}
+
+function setDine(v) {
+  dine = v;
+  document.getElementById('dineIn').classList.toggle('selected', v === 'dine_in');
+  document.getElementById('takeOut').classList.toggle('selected', v === 'take_out');
+}
+
+function renderPay() {
+  const active = (store.payment_methods || []).filter(p => p.is_active);
+  document.getElementById('payGrid').innerHTML = active.map(p => `
+    <button type="button" class="k-pay-opt" data-id="${p.id}" onclick="selectPay(${p.id})">
+      <div class="k-pay-opt-name">${TTfmt.escape(p.display_name)}</div>
+      <div class="k-pay-opt-sub">${TTfmt.escape(p.account_name || p.account_no || 'Store-defined payment option')}</div>
+    </button>`).join('');
+  if (active.length) selectPay(active[0].id);
+}
+
+function selectPay(id) {
+  pay = (store.payment_methods || []).find(p => p.id === id);
+  document.querySelectorAll('.k-pay-opt[data-id]').forEach(el => el.classList.toggle('selected', el.dataset.id == id));
+  const det = document.getElementById('payDetail');
+  const needsRef = !!(pay.qr_url || pay.account_no);
+  document.getElementById('payRefField').style.display = needsRef ? '' : 'none';
+  det.innerHTML = `
+    <div class="k-pay-detail">
+      <b>${TTfmt.escape(pay.display_name)}</b><br>
+      ${pay.account_name ? `<div>Account name: <b>${TTfmt.escape(pay.account_name)}</b></div>` : ''}
+      ${pay.account_no ? `<div>Account/details: <b>${TTfmt.escape(pay.account_no)}</b></div>` : ''}
+      ${pay.qr_url ? `<img src="${pay.qr_url}" class="k-pay-qr" alt="Payment QR">` : ''}
+      <div style="margin-top:8px;font-size:12px;color:#666;">${TTfmt.escape(pay.instructions || 'Follow the store instructions for this payment method.')}</div>
+    </div>
+  `;
+}
+
+async function place() {
+  const name = document.getElementById('custName').value.trim();
+  if (!pay)  { showErr('Choose a payment method.'); return; }
+  const ref  = document.getElementById('payRef').value.trim();
+  const needsRef = !!(pay?.qr_url || pay?.account_no);
+  if (needsRef && !ref) { showErr('Please enter the payment reference or confirmation note.'); return; }
+
+  const btn = document.getElementById('placeBtn');
+  btn.disabled = true; btn.textContent = 'Placing order…';
+  try {
+    // Detect BYOD: this kiosk is a phone (touch + small width)
+    const isPhone = matchMedia('(max-width: 700px)').matches && 'ontouchstart' in window;
+    const deviceKey = getDeviceKey();
+    const order = await TT.createOrder({
+      store_id: Number(store.id),
+      channel: isPhone ? 'byod' : 'kiosk',
+      device_key: deviceKey,
+      customer_name: name,
+      customer_phone: document.getElementById('custPhone').value.trim(),
+      dine_option: dine,
+      notes: document.getElementById('notes').value.trim(),
+      payment_kind: pay.kind,
+      payment_ref: ref,
+      items: cart.map(i => ({
+        product_id: i.product_id,
+        variants_text: i.variants_text,
+        variant_price: i.variant_price,
+        quantity: i.quantity,
+      })),
+    });
+    rememberDeviceOrder(order.order_no);
+    Cart.clear();
+    location.href = kioskLink('receipt.html?o=' + encodeURIComponent(order.order_no));
+  } catch (e) {
+    showErr(e.message);
+    btn.disabled = false; btn.textContent = 'Place order';
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err');
+  el.textContent = msg; el.style.display = '';
+}
+
+function getDeviceKey() {
+  let k = localStorage.getItem('taptapos_device_key');
+  if (!k) {
+    k = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('taptapos_device_key', k);
+  }
+  return k;
+}
+function rememberDeviceOrder(orderNo) {
+  localStorage.setItem('taptapos_last_order', orderNo);
+  const list = JSON.parse(localStorage.getItem('taptapos_device_orders') || '[]').filter(o => o !== orderNo);
+  list.unshift(orderNo);
+  localStorage.setItem('taptapos_device_orders', JSON.stringify(list.slice(0, 10)));
+}
+
+function applyStoreTheme(s) {
+  if (s.theme_primary) document.documentElement.style.setProperty('--k-primary', s.theme_primary);
+  if (s.theme_accent) document.documentElement.style.setProperty('--k-accent', s.theme_accent);
+  if (s.theme_bg) document.documentElement.style.setProperty('--k-bg', s.theme_bg);
+  if (s.btn_hover_color) document.documentElement.style.setProperty('--k-hover', s.btn_hover_color);
+  if (s.btn_glow_color) document.documentElement.style.setProperty('--k-glow-color', s.btn_glow_color);
+  if (s.font_family) document.documentElement.style.setProperty('--k-font', fontStack(s.font_family));
+  if (s.font_size_base) document.documentElement.style.setProperty('--k-base-font-size', `${Math.max(14, Math.min(22, Number(s.font_size_base) + 2 || 16))}px`);
+}
+function fontStack(name) {
+  var s = {
+    'Inter': "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    'Plus Jakarta Sans': "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    'System UI': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    'Segoe UI': "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+    'Arial': 'Arial, Helvetica, sans-serif',
+    'Verdana': 'Verdana, Geneva, sans-serif',
+    'Georgia': "Georgia, 'Times New Roman', serif"
+  };
+  return s[name] || s['Inter'];
+}
+
+function _faviconInit(logoUrl) {
+  const s = document.createElement('script');
+  s.src = '../assets/js/favicon-badge.js';
+  s.onload = () => TTFavicon.init(logoUrl);
+  document.head.appendChild(s);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiosk Preview · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page-head">
+        <h2>On-site kiosk preview</h2>
+        <p class="page-sub">Preview the live customer ordering screen without leaving the admin area.</p>
+      </div>
+      <section class="preview-shell">
+        <div class="preview-toolbar">
+          <div><strong id="previewLabel">Tablet view</strong><p class="card-sub">This uses the real kiosk page, so products, categories, payments, and branding are accurate.</p></div>
+          <div class="preview-actions"><button class="btn-secondary small" id="tabletBtn">Tablet</button><button class="btn-secondary small" id="phoneBtn">Phone</button><a class="btn-primary small" id="liveKioskLink" href="../kiosk/index.html" target="_blank">Open live kiosk</a></div>
+        </div>
+        <div id="frameWrap" class="preview-frame-wrap"><iframe id="kioskFrame" class="preview-frame"></iframe></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/api.js?v=1779900000"></script>
+<script src="../assets/js/shell.js?v=1779900000"></script>
+<script>
+(async () => {
+  await TTShell.init('kiosk-preview.html');
+  const slug = TTShell.store?.store_slug;
+  const frame = document.getElementById('kioskFrame');
+  const baseKiosk = '../kiosk/index.html?slug=' + encodeURIComponent(slug || '');
+  frame.src = baseKiosk + '&ts=' + Date.now();
+  document.getElementById('liveKioskLink').href = baseKiosk;
+  const wrap = document.getElementById('frameWrap');
+  document.getElementById('tabletBtn').onclick = () => { wrap.classList.remove('phone'); document.getElementById('previewLabel').textContent = 'Tablet view'; };
+  document.getElementById('phoneBtn').onclick = () => { wrap.classList.add('phone'); document.getElementById('previewLabel').textContent = 'Phone / BYOD view'; };
+})();
+</script>
+
+</body>
+</html>

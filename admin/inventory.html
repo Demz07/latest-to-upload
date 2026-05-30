@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>Inventory</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <div class="page-head"><h2>Stock levels</h2><p class="page-sub">Quickly update on-hand stock. Out-of-stock items hide automatically on the kiosk.</p></div>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Search products…" />
+        <select id="filter">
+          <option value="all">All</option>
+          <option value="low">Low stock only</option>
+          <option value="out">Out of stock only</option>
+        </select>
+        <div class="toolbar-spacer"></div>
+        <a class="btn-secondary" id="exportBtn">⇩ Export CSV</a>
+      </div>
+
+      <section class="card">
+        <table class="tt-table">
+          <thead><tr>
+            <th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Alert at</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900000"></script>
+<script src="../assets/js/shell.js?v=1779900000"></script>
+<script>
+let products = [];
+(async () => {
+  await TTShell.init('inventory.html');
+  document.getElementById('exportBtn').href = TT.exportURL('inventory', '', '');
+  document.getElementById('searchInput').oninput = render;
+  document.getElementById('filter').onchange = render;
+  await load();
+})();
+
+async function load() { products = await TT.listProducts(); render(); }
+
+function render() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const flt = document.getElementById('filter').value;
+  let list = products;
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+  if (flt === 'low') list = list.filter(p => Number(p.track_stock) && p.stock > 0 && p.stock <= p.stock_alert);
+  if (flt === 'out') list = list.filter(p => Number(p.track_stock) && p.stock <= 0);
+
+  const body = document.getElementById('invBody');
+  if (!list.length) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px;">No products match.</td></tr>'; return; }
+  body.innerHTML = list.map(p => {
+    const status = !Number(p.track_stock) ? 'Untracked'
+      : p.stock <= 0 ? '<span class="badge badge-cancelled">Out</span>'
+      : p.stock <= p.stock_alert ? '<span class="badge badge-pending">Low</span>'
+      : '<span class="badge badge-paid">OK</span>';
+    return `<tr>
+      <td><b>${TTfmt.escape(p.name)}</b></td>
+      <td>${TTfmt.escape(p.category_name || '')}</td>
+      <td>${TTfmt.money(p.price)}</td>
+      <td><input type="number" value="${p.stock}" min="0" data-id="${p.id}" class="stockEd" /></td>
+      <td>${p.stock_alert}</td>
+      <td>${status}</td>
+      <td><button class="btn-secondary small" onclick="addStock(${p.id})">+10</button></td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('.stockEd').forEach(inp => {
+    inp.onchange = async () => {
+      const id = Number(inp.dataset.id); const v = Number(inp.value);
+      try { await TT.setStock(id, v); ttToast('Stock updated'); const p = products.find(x => x.id === id); if (p) p.stock = v; render(); }
+      catch (e) { ttToast(e.message, 'error'); }
+    };
+  });
+}
+
+async function addStock(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  const v = Number(p.stock) + 10;
+  try { await TT.setStock(id, v); p.stock = v; render(); ttToast('+10 added'); }
+  catch (e) { ttToast(e.message, 'error'); }
+}
+</script>
+
+</body>
+</html>

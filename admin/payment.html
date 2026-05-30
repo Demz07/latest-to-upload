@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900001" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<style>
+.img-delete-btn {
+  display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+  padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;
+  border:1px solid #fca5a5; background:#fef2f2; color:#DC2626;
+  cursor:pointer; transition:background .15s, border-color .15s;
+}
+.img-delete-btn:hover { background:#fee2e2; border-color:#DC2626; }
+.img-delete-btn:active { background:#fecaca; }
+</style>
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>Payments</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <h2>Payment methods</h2>
+        <p class="page-sub">Create any payment option your store accepts. Upload the exact QR image you want customers to scan — no fixed brand or placeholder required.</p>
+      </div>
+
+      <section class="card" style="margin-bottom:18px;">
+        <div style="display:flex;gap:14px;align-items:flex-start;">
+          <div class="payment-mark">QR</div>
+          <div>
+            <h3 style="margin-bottom:4px;">Fully custom QR payments</h3>
+            <p class="card-sub">Use names like “Owner GCash”, “BDO QR”, “Pay at Counter”, “ShopeePay”, “Co-op Wallet”, or anything else. The customer sees only what you configure.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pmList" class="row-2"></section>
+
+      <div style="margin-top:20px;text-align:right;">
+        <button class="btn-primary" id="addPmBtn">Add payment method</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="pmModal" class="tt-modal-overlay">
+  <div class="tt-modal">
+    <button class="tt-modal-close" onclick="closePmModal()">×</button>
+    <h3 id="pmModalTitle">Edit payment method</h3>
+    <form id="pmForm">
+      <input type="hidden" id="pmId" />
+      <input type="hidden" id="pmKind" value="custom" />
+      <div class="field"><label>Payment name *</label><input type="text" id="pmDisplay" required placeholder="Example: Store QR, BDO Transfer, Pay at Counter" /></div>
+      <div class="row-2">
+        <div class="field"><label>Account / receiver name</label><input type="text" id="pmAcctName" placeholder="Name shown in the QR/payment app" /></div>
+        <div class="field"><label>Account number / mobile / reference</label><input type="text" id="pmAcctNo" placeholder="Optional" /></div>
+      </div>
+      <div class="field"><label>Customer instructions</label><textarea id="pmInstr" rows="3" placeholder="Example: Scan this QR and show your reference number at the counter."></textarea></div>
+      <div class="field">
+        <label>QR code image</label>
+        <input type="file" id="pmQrFile" accept="image/*" />
+        <input type="hidden" id="pmQrUrl" />
+        <div id="pmQrPreview" class="qr-preview-box" style="margin-top:8px;position:relative;"><span class="card-sub">No QR uploaded yet. Leave empty for cash/counter payments.</span></div>
+      </div>
+      <div class="field-row">
+        <label class="checkbox"><input type="checkbox" id="pmActive" checked /> <span>Active (shown to customers)</span></label>
+      </div>
+      <div class="tt-modal-actions">
+        <button type="button" class="btn-secondary" onclick="closePmModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save payment method</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="confirmModal" class="tt-modal-overlay">
+  <div class="modal-dialog">
+    <div class="confirm-modal-icon danger">⚠️</div>
+    <p id="confirmMsg"></p>
+    <div class="tt-modal-actions">
+      <button class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+      <button class="btn-primary" id="confirmOkBtn" style="background:var(--tt-danger)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900001"></script>
+<script src="../assets/js/shell.js?v=1779900001"></script>
+<script>
+let pms = [];
+
+(async () => {
+  await TTShell.init('payment.html');
+  await load();
+  document.getElementById('addPmBtn').onclick = () => openPmModal();
+  document.getElementById('pmForm').onsubmit = save;
+  document.getElementById('pmQrFile').onchange = previewSelectedQr;
+})();
+
+function ttConfirm(msg, type = 'danger') {
+  return new Promise(resolve => {
+    const m = document.getElementById('confirmModal');
+    document.getElementById('confirmMsg').textContent = msg;
+    const icon = m.querySelector('.confirm-modal-icon');
+    icon.className = 'confirm-modal-icon ' + type;
+    icon.textContent = type === 'info' ? 'ℹ️' : '⚠️';
+    document.getElementById('confirmOkBtn').style.background = type === 'info' ? 'var(--tt-primary)' : 'var(--tt-danger)';
+    document.getElementById('confirmOkBtn').textContent = type === 'info' ? 'OK' : 'Delete';
+    m.classList.add('show');
+    const close = v => { m.classList.remove('show'); resolve(v); };
+    m.querySelector('.btn-secondary').onclick = () => close(false);
+    m.querySelector('.btn-primary').onclick = () => close(true);
+    m.onclick = e => { if (e.target === m) close(false); };
+  });
+}
+
+async function load() {
+  pms = await TT.listPayments();
+  const list = document.getElementById('pmList');
+  if (!pms.length) {
+    list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No payment methods yet. Add the first option your customers can use.</div>';
+    return;
+  }
+  list.innerHTML = pms.map(p => `
+    <div class="card payment-card" style="margin:0;${Number(p.is_active) ? '' : 'opacity:.58;'}">
+      <header class="card-head">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div class="payment-mark">${p.qr_url ? 'QR' : '₱'}</div>
+          <div>
+            <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${TTfmt.escape(p.display_name)}
+              ${Number(p.is_active) ? '<span class="badge badge-paid" style="font-size:10px;">Active</span>' : '<span class="badge badge-cancelled" style="font-size:10px;">Hidden</span>'}
+            </h3>
+            <p class="card-sub">${TTfmt.escape(p.account_name || '')}${p.account_no ? ' · ' + TTfmt.escape(p.account_no) : ''}</p>
+          </div>
+        </div>
+      </header>
+      ${p.qr_url ? `<div class="qr-preview-box"><img src="${p.qr_url}" alt="${TTfmt.escape(p.display_name)} QR"></div>` : '<div class="qr-preview-box"><span class="card-sub">No QR image. Use for cash, counter payment, or manual transfer.</span></div>'}
+      ${p.instructions ? `<p class="card-sub" style="margin-top:10px;">${TTfmt.escape(p.instructions)}</p>` : ''}
+      <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+        <button class="btn-secondary small" onclick='edit(${p.id})'>Edit</button>
+        <button class="btn-danger small" onclick='del(${p.id})'>Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openPmModal(p = null) {
+  document.getElementById('pmModalTitle').textContent = p ? 'Edit payment method' : 'Add payment method';
+  document.getElementById('pmId').value = p?.id || '';
+  document.getElementById('pmKind').value = p?.kind || 'custom';
+  document.getElementById('pmDisplay').value = p?.display_name || '';
+  document.getElementById('pmAcctName').value = p?.account_name || '';
+  document.getElementById('pmAcctNo').value = p?.account_no || '';
+  document.getElementById('pmInstr').value = p?.instructions || '';
+  document.getElementById('pmQrUrl').value = p?.qr_url || '';
+  document.getElementById('pmQrFile').value = '';
+  document.getElementById('pmActive').checked = p ? !!Number(p.is_active) : true;
+  setQrPreview(p?.qr_url || '');
+  document.getElementById('pmModal').classList.add('show');
+}
+function closePmModal() { document.getElementById('pmModal').classList.remove('show'); }
+function edit(id) { openPmModal(pms.find(p => Number(p.id) === Number(id))); }
+async function del(id) {
+  if (!await ttConfirm('Delete this payment method?')) return;
+  try { await TT.deletePayment(id); await load(); ttToast('Payment method deleted'); }
+  catch (e) { ttToast(e.message, 'error'); }
+}
+
+function previewSelectedQr() {
+  const file = document.getElementById('pmQrFile').files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => setQrPreview(r.result);
+  r.readAsDataURL(file);
+}
+function setQrPreview(url) {
+  const preview = document.getElementById('pmQrPreview');
+  if (!url) {
+    preview.innerHTML = '<span class="card-sub">No QR uploaded yet. Leave empty for cash/counter payments.</span>';
+    return;
+  }
+  preview.innerHTML = `<img src="${url}" alt="QR preview" style="display:block;max-width:200px;">
+    <button type="button" class="img-delete-btn" onclick="removeQrImage('${url.replace(/'/g, "\\'")}')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+      Delete QR
+    </button>`;
+}
+async function removeQrImage(url) {
+  try { await TT.deleteImage(url); } catch (e) { /* file may not exist on disk, ignore */ }
+  document.getElementById('pmQrUrl').value = '';
+  document.getElementById('pmQrFile').value = '';
+  setQrPreview('');
+}
+
+async function save(e) {
+  e.preventDefault();
+  let qr_url = document.getElementById('pmQrUrl').value;
+  const file = document.getElementById('pmQrFile').files[0];
+  if (file) {
+    try { const r = await TT.upload(file, 'qr'); qr_url = r.url; }
+    catch (e2) { ttToast(e2.message, 'error'); return; }
+  }
+  const body = {
+    id: Number(document.getElementById('pmId').value) || 0,
+    kind: document.getElementById('pmKind').value || 'custom',
+    display_name: document.getElementById('pmDisplay').value.trim(),
+    account_name: document.getElementById('pmAcctName').value.trim(),
+    account_no: document.getElementById('pmAcctNo').value.trim(),
+    instructions: document.getElementById('pmInstr').value.trim(),
+    is_active: document.getElementById('pmActive').checked ? 1 : 0,
+    qr_url,
+  };
+  try { await TT.savePayment(body); closePmModal(); await load(); ttToast('Payment method saved'); }
+  catch (e2) { ttToast(e2.message, 'error'); }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order · TapTapos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900003" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body class="k-status-body">
+  <div class="k-status-page">
+    <header class="k-status-header">
+      <a href="index.html" id="menuBackLink" class="k-status-back">← Menu</a>
+      <h1 id="storeName">TapTapos</h1>
+    </header>
+
+    <section id="devicePanel" class="k-status-device-panel">
+      <div>
+        <p class="k-status-kicker">This device</p>
+        <h2>Current order status</h2>
+        <p id="deviceHint">Checking this device's recent orders…</p>
+      </div>
+      <button type="button" id="manualToggle" class="k-status-link-btn">Track another ticket</button>
+    </section>
+
+    <section id="lookup" class="k-status-lookup" style="display:none;">
+      <h2>Track another ticket</h2>
+      <p>Enter any order number to check another ticket.</p>
+      <input id="orderNo" placeholder="e.g. 260526-0001" />
+      <button id="lookupBtn" class="k-btn-primary">Track ticket</button>
+      <div id="lookupErr"></div>
+    </section>
+
+    <section id="recentOrders" class="k-status-recent" style="display:none;"></section>
+
+    <section id="orderView" class="k-status-card-wrap" style="display:none;">
+      <div class="k-status-card-main">
+        <div class="k-status-topline">
+          <div>
+            <div class="k-status-label-small">Order</div>
+            <div id="orderNoDisplay" class="k-status-order-no"></div>
+          </div>
+          <div id="statusBadge" class="k-status-badge"></div>
+        </div>
+
+        <div id="progressBar" class="k-status-progress">
+          <div class="step" data-step="pending"></div>
+          <div class="step" data-step="paid"></div>
+          <div class="step" data-step="preparing"></div>
+          <div class="step" data-step="ready"></div>
+          <div class="step" data-step="completed"></div>
+        </div>
+
+        <div id="statusMessage" class="k-status-message"></div>
+
+        <div class="k-status-label-small items-label">Items</div>
+        <div id="itemsList" class="k-status-items"></div>
+
+        <div class="k-status-total"><span>Total</span><span id="totalAmount"></span></div>
+        <div class="k-status-refresh">Auto-refreshing every 6s · last update: <span id="lastUpdate">just now</span></div>
+      </div>
+    </section>
+  </div>
+
+<script src="../assets/js/api.js?v=1779900003"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+let pollTimer = null;
+let activeOrderNo = null;
+
+const STATUS_LABELS = {
+  pending:    { label: 'Awaiting payment', color: '#F59E0B', bg: '#FEF3C7', msg: 'Please complete payment to start preparation.' },
+  paid:       { label: 'Payment received', color: '#3B82F6', bg: '#DBEAFE', msg: 'Salamat! We received your payment. Preparing your order shortly.' },
+  preparing:  { label: 'Preparing',        color: '#8B5CF6', bg: '#EDE9FE', msg: 'Our team is making your order right now. Hang tight!' },
+  ready:      { label: 'Ready for pickup', color: '#16A34A', bg: '#DCFCE7', msg: 'Your order is ready! Please proceed to the counter.' },
+  completed:  { label: 'Completed',        color: '#1A1A1A', bg: '#F0F0F0', msg: 'Order completed. Salamat po — come again!' },
+  cancelled:  { label: 'Cancelled',        color: '#DC2626', bg: '#FEE2E2', msg: 'This order was cancelled.' },
+};
+const ORDER_OF_STEPS = ['pending','paid','preparing','ready','completed'];
+
+(async function init() {
+  await loadStore();
+  const q = new URLSearchParams(location.search).get('o');
+  if (q) return start(q, { manual: false });
+  await autoLoadDeviceOrders();
+})();
+
+async function loadStore() {
+  try {
+    const slug = kioskSlug();
+    const s = slug ? await TT.getStoreBySlug(slug) : await TT.getStore();
+    kioskSetContext(s);
+    applyStoreTheme(s);
+    _faviconInit(s.logo_url);
+    $('#storeName').textContent = s.store_name || s.platform_name || 'TapTapos';
+    $('#menuBackLink').href = kioskLink('index.html');
+  } catch (e) {}
+}
+
+function getDeviceKey() {
+  let k = localStorage.getItem('taptapos_device_key');
+  if (!k) {
+    k = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('taptapos_device_key', k);
+  }
+  return k;
+}
+
+async function autoLoadDeviceOrders() {
+  const key = getDeviceKey();
+  let orders = [];
+  try { orders = await TT.getOrdersByDevice(key); } catch (e) {}
+  const local = JSON.parse(localStorage.getItem('taptapos_device_orders') || '[]');
+  if (!orders.length && local.length) {
+    $('#deviceHint').textContent = 'Found a recent ticket saved on this device.';
+    return start(local[0], { manual: false });
+  }
+  if (orders.length) {
+    renderRecentOrders(orders);
+    $('#deviceHint').textContent = 'This device has recent orders. Showing the latest one automatically.';
+    return start(orders[0].order_no, { manual: false });
+  }
+  $('#deviceHint').textContent = 'No recent orders found on this device. You can still track another ticket.';
+  showManualLookup();
+}
+
+function renderRecentOrders(orders) {
+  $('#recentOrders').style.display = '';
+  $('#recentOrders').innerHTML = '<h3>Recent tickets on this device</h3>' + orders.map(o => `
+    <button type="button" class="k-ticket-chip ${o.order_no === activeOrderNo ? 'active' : ''}" onclick="start('${o.order_no}', {manual:false})">
+      <span>#${o.order_no}</span><small>${(o.status || '').toUpperCase()} · ₱${Number(o.total || 0).toFixed(2)}</small>
+    </button>
+  `).join('');
+}
+
+function showManualLookup() {
+  $('#lookup').style.display = '';
+  $('#orderNo').focus();
+}
+
+async function fetchOrder(orderNo) {
+  try {
+    const o = await TT.getOrder(orderNo);
+    render(o);
+    $('#lastUpdate').textContent = new Date().toLocaleTimeString();
+    $('#lookupErr').style.display = 'none';
+  } catch (e) {
+    $('#lookupErr').textContent = e.message || 'Order not found.';
+    $('#lookupErr').style.display = 'block';
+    stopPolling();
+  }
+}
+
+function render(o) {
+  activeOrderNo = o.order_no;
+  $('#orderView').style.display = 'block';
+  $('#orderNoDisplay').textContent = '#' + o.order_no;
+  const meta = STATUS_LABELS[o.status] || STATUS_LABELS.pending;
+  const badge = $('#statusBadge');
+  badge.textContent = meta.label;
+  badge.style.background = meta.bg;
+  badge.style.color = meta.color;
+  $('#statusMessage').textContent = meta.msg;
+  $('#statusMessage').style.background = meta.bg;
+  const idx = ORDER_OF_STEPS.indexOf(o.status);
+  document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('active', idx >= 0 && i <= idx));
+  $('#itemsList').innerHTML = (o.items || []).map(it => `
+    <div class="k-status-item"><span>${it.quantity}× ${TTfmt.escape(it.name_snapshot)}${it.variants_text ? ' · ' + TTfmt.escape(it.variants_text) : ''}</span><b>₱${parseFloat(it.line_total).toFixed(2)}</b></div>
+  `).join('');
+  $('#totalAmount').textContent = '₱' + parseFloat(o.total).toFixed(2);
+  if (['completed','cancelled'].includes(o.status)) stopPolling();
+}
+
+function start(orderNo, opts = {}) {
+  orderNo = (orderNo || '').trim().toUpperCase();
+  if (!orderNo) {
+    $('#lookupErr').textContent = 'Please enter an order number.';
+    $('#lookupErr').style.display = 'block';
+    return;
+  }
+  localStorage.setItem('taptapos_last_order', orderNo);
+  const list = JSON.parse(localStorage.getItem('taptapos_device_orders') || '[]').filter(o => o !== orderNo);
+  list.unshift(orderNo);
+  localStorage.setItem('taptapos_device_orders', JSON.stringify(list.slice(0, 10)));
+  if (opts.manual) $('#lookup').style.display = 'none';
+  fetchOrder(orderNo);
+  startPolling(orderNo);
+}
+
+function startPolling(orderNo) { stopPolling(); pollTimer = setInterval(() => fetchOrder(orderNo), 6000); }
+function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function applyStoreTheme(s) {
+  if (s.theme_primary) document.documentElement.style.setProperty('--k-primary', s.theme_primary);
+  if (s.theme_accent) document.documentElement.style.setProperty('--k-accent', s.theme_accent);
+  if (s.theme_bg) document.documentElement.style.setProperty('--k-bg', s.theme_bg);
+  if (s.btn_hover_color) document.documentElement.style.setProperty('--k-hover', s.btn_hover_color);
+  if (s.btn_glow_color) document.documentElement.style.setProperty('--k-glow-color', s.btn_glow_color);
+  if (s.font_family) document.documentElement.style.setProperty('--k-font', fontStack(s.font_family));
+  if (s.font_size_base) document.documentElement.style.setProperty('--k-base-font-size', `${Math.max(14, Math.min(22, Number(s.font_size_base) + 2 || 16))}px`);
+}
+function fontStack(name) {
+  const stacks = { 'Inter': "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", 'Plus Jakarta Sans': "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", 'System UI': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", 'Segoe UI': "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif", 'Arial': "Arial, Helvetica, sans-serif", 'Verdana': "Verdana, Geneva, sans-serif", 'Georgia': "Georgia, 'Times New Roman', serif" };
+  return stacks[name] || stacks['Inter'];
+}
+function _faviconInit(logoUrl) {
+  const s = document.createElement('script');
+  s.src = '../assets/js/favicon-badge.js';
+  s.onload = () => TTFavicon.init(logoUrl);
+  document.head.appendChild(s);
+}
+
+$('#manualToggle').addEventListener('click', showManualLookup);
+$('#lookupBtn').addEventListener('click', () => start($('#orderNo').value, { manual: true }));
+$('#orderNo').addEventListener('keydown', (e) => { if (e.key === 'Enter') start($('#orderNo').value, { manual: true }); });
+</script>
+
+</body>
+</html>

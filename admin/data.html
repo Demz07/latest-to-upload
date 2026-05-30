@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Management · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900005" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+  <style>
+    .dtool-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+    .dtool-bar select { height:38px; border:1px solid var(--tt-line); border-radius:8px; padding:0 12px; font-size:14px; background:var(--tt-card); color:var(--tt-ink); min-width:180px; }
+    .dtool-wrap { overflow-x:auto; }
+    .dtool-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .dtool-table th { text-align:left; padding:10px 12px; background:color-mix(in srgb, var(--tt-primary) 8%, transparent); border-bottom:2px solid var(--tt-line); color:var(--tt-ink); font-weight:700; white-space:nowrap; }
+    .dtool-table td { padding:8px 12px; border-bottom:1px solid var(--tt-line-2); overflow:hidden; text-overflow:ellipsis; }
+    .dtool-table tr:hover td { background:color-mix(in srgb, var(--tt-primary) 4%, transparent); }
+    .dtool-table td input, .dtool-table td select, .dtool-table td textarea { width:100%; border:1px solid transparent; border-radius:6px; padding:4px 8px; font-size:13px; background:transparent; color:var(--tt-ink); resize:vertical; min-height:28px; max-height:120px; }
+    .dtool-table td input:focus, .dtool-table td select:focus, .dtool-table td textarea:focus { border-color:var(--tt-primary); background:#fff; outline:none; }
+    .dtool-empty { padding:40px; text-align:center; color:var(--tt-ink-3); }
+    .dtool-actions { display:flex; gap:6px; }
+    .dtool-actions button { width:28px; height:28px; border:1px solid var(--tt-line); border-radius:6px; background:var(--tt-card); cursor:pointer; display:grid; place-items:center; font-size:14px; color:var(--tt-ink-2); transition:color .12s, background .12s; }
+    .dtool-actions .dta-save:hover { color:#059669; background:#ECFDF5; border-color:#A7F3D0; }
+    .dtool-actions .dta-del:hover { color:#DC2626; background:#FEF2F2; border-color:#FECACA; }
+    .dtool-add { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border:1px dashed var(--tt-line); border-radius:8px; background:transparent; color:var(--tt-ink-2); cursor:pointer; font-size:13px; font-weight:600; transition:color .12s, border-color .12s; }
+    .dtool-add:hover { color:var(--tt-primary); border-color:var(--tt-primary); }
+    .dtool-pk { display:none; }
+    .dtool-tabs { display:flex; gap:4px; padding:4px; background:color-mix(in srgb, var(--tt-bg) 70%, #fff); border-radius:10px; border:1px solid var(--tt-line); flex-wrap:wrap; margin-bottom:16px; }
+    .dtool-tab { padding:6px 14px; border-radius:7px; border:0; background:transparent; color:var(--tt-ink-2); font-size:12px; font-weight:600; cursor:pointer; transition:background .12s, color .12s; }
+    .dtool-tab:hover { background:color-mix(in srgb, var(--tt-primary) 8%, transparent); }
+    .dtool-tab.active { background:var(--tt-primary); color:#fff; }
+    .backup-section { border-top:1px solid var(--tt-line); padding-top:24px; margin-top:24px; }
+    .backup-section h3 { font-family:var(--tt-font-display); font-size:16px; margin-bottom:12px; }
+    .backup-actions { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.backup-dl { display:inline-flex; align-items:center; height:36px; }
+.backup-dl > a { align-self:center; display:inline-flex; align-items:center; }
+.restore-form { display:inline-flex; align-items:center; gap:8px; height:36px; }
+.restore-file-input { font-size:13px; padding:7px 12px; border:1px solid var(--tt-line); border-radius:8px; background:var(--tt-card); color:var(--tt-ink); cursor:pointer; }
+    .toast-msg { position:fixed; bottom:24px; right:24px; background:#065F46; color:#fff; padding:10px 20px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.15); animation: tFade .2s ease-out; z-index:9999; }
+    .toast-msg.error { background:#991B1B; }
+    @keyframes tFade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>Data Management</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <h2>Store Data Manager</h2>
+        <p class="page-sub">View, add, edit, or delete records for <b id="currentStoreName">your current store</b>. Changes here affect this store only. Use <b>Backup & Restore</b> below for safety.</p>
+      </div>
+
+      <div class="dtool-tabs" id="tableTabs"></div>
+
+      <div class="dtool-bar">
+        <button class="dtool-add" id="addRowBtn">+ Add row</button>
+        <span class="bulk-controls" id="bulkControls" style="display:none;margin-left:8px;">
+          <button class="btn-secondary small" id="bulkDeleteBtn" style="color:#DC2626;border-color:#FECACA;">✕ Delete selected</button>
+          <button class="btn-secondary small" id="bulkExportBtn">⬇ Export selected</button>
+          <button class="btn-ghost small" id="bulkClearBtn" style="font-size:12px;">Clear</button>
+        </span>
+        <span style="margin-left:auto;font-size:12px;color:var(--tt-ink-3);" id="rowCount"></span>
+      </div>
+
+      <div class="dtool-wrap">
+        <table class="dtool-table" id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="dtool-empty" id="emptyState">Select a table to manage its data.</div>
+      </div>
+
+      <div class="backup-section">
+        <h3>Backup & Restore</h3>
+        <div class="backup-actions">
+          <span class="backup-dl"><a class="btn-primary small" href="../api/backup/export.php" target="_blank">Download backup (.sql)</a></span>
+          <form id="restoreForm" class="restore-form">
+            <input type="file" id="restoreFile" accept=".sql" class="restore-file-input" />
+            <button type="submit" class="btn-primary small" id="restoreBtn">Restore backup</button>
+          </form>
+        </div>
+        <p class="card-sub" style="margin-top:8px;">Restore overwrites all data. Download a backup first.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="confirmModal" class="tt-modal-overlay">
+  <div class="modal-dialog">
+    <div class="confirm-modal-icon danger">⚠️</div>
+    <p id="confirmMsg"></p>
+    <div class="tt-modal-actions">
+      <button class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+      <button class="btn-primary" id="confirmOkBtn" style="background:var(--tt-danger)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900005"></script>
+<script src="../assets/js/shell.js?v=1779900005"></script>
+<script>
+let tables = [];
+let currentTable = '';
+let currentPk = '';
+let currentRows = [];
+
+(async function init() {
+  await TTShell.init('data.html');
+  document.getElementById('currentStoreName').textContent = TTShell.store.store_name;
+  await loadTables();
+  document.getElementById('addRowBtn').onclick = addRow;
+  document.getElementById('restoreForm').onsubmit = restoreBackup;
+})();
+
+function ttConfirm(msg, type = 'danger') {
+  return new Promise(resolve => {
+    const m = document.getElementById('confirmModal');
+    document.getElementById('confirmMsg').textContent = msg;
+    const icon = m.querySelector('.confirm-modal-icon');
+    icon.className = 'confirm-modal-icon ' + type;
+    icon.textContent = type === 'info' ? 'ℹ️' : '⚠️';
+    document.getElementById('confirmOkBtn').style.background = type === 'info' ? 'var(--tt-primary)' : 'var(--tt-danger)';
+    document.getElementById('confirmOkBtn').textContent = type === 'info' ? 'OK' : 'Delete';
+    m.classList.add('show');
+    const close = v => { m.classList.remove('show'); resolve(v); };
+    m.querySelector('.btn-secondary').onclick = () => close(false);
+    m.querySelector('.btn-primary').onclick = () => close(true);
+    m.onclick = e => { if (e.target === m) close(false); };
+  });
+}
+
+async function loadTables() {
+  const res = await api('/data/manage.php', { action: 'list_tables' });
+  tables = res.data || [];
+  const tab = document.getElementById('tableTabs');
+  tab.innerHTML = tables.map(t =>
+    `<button class="dtool-tab" data-table="${t.name}" onclick="selectTable('${t.name}')">${t.name}</button>`
+  ).join('');
+  if (tables.length) selectTable(tables[0].name);
+}
+
+async function selectTable(name) {
+  currentTable = name;
+  currentRows = [];
+  document.querySelectorAll('.dtool-tab').forEach(b => b.classList.toggle('active', b.dataset.table === name));
+  document.getElementById('emptyState').style.display = 'none';
+  const res = await api('/data/manage.php', { action: 'get_rows', table: name });
+  const data = res.data;
+  currentPk = data.pk;
+  currentRows = data.rows;
+  renderTable(data.rows, data.pk);
+}
+
+function renderTable(rows, pk) {
+  const head = document.getElementById('tableHead');
+  const body = document.getElementById('tableBody');
+  const count = document.getElementById('rowCount');
+
+  if (!rows.length) {
+    head.innerHTML = '';
+    body.innerHTML = '';
+    count.textContent = '0 rows';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('emptyState').textContent = 'No records in this table.';
+    return;
+  }
+
+  const cols = Object.keys(rows[0]);
+  head.innerHTML = '<tr><th style="width:32px;"><input type="checkbox" id="bulkSelectAll" onchange="toggleSelectAll(this.checked)" /></th>' + cols.map(c => `<th>${c}</th>`).join('') + '<th style="width:70px;">Actions</th></tr>';
+  body.innerHTML = rows.map(r => {
+    const pkVal = r[pk];
+    const cells = cols.map(c => {
+      const val = r[c] ?? '';
+      const isLong = String(val).length > 40 || (typeof val === 'string' && val.includes('\n'));
+      if (isLong) return `<td><textarea class="dtol-edit" data-col="${c}" data-pk="${pkVal}">${esc(String(val))}</textarea></td>`;
+      return `<td><input class="dtol-edit" data-col="${c}" data-pk="${pkVal}" value="${esc(String(val))}" /></td>`;
+    }).join('');
+    return `<tr data-pk="${pkVal}"><td><input type="checkbox" class="bulk-cb" value="${pkVal}" onchange="updateBulkControls()" /></td>${cells}<td><div class="dtool-actions"><button class="dta-save" onclick="saveRow('${pkVal}')" title="Save">✓</button><button class="dta-del" onclick="deleteRow('${pkVal}')" title="Delete">✕</button></div></td></tr>`;
+  }).join('');
+  count.textContent = rows.length + ' row' + (rows.length !== 1 ? 's' : '');
+}
+
+function saveRow(pkVal) {
+  const fields = {};
+  document.querySelectorAll(`.dtol-edit[data-pk="${pkVal}"]`).forEach(el => {
+    fields[el.dataset.col] = el.value;
+  });
+  api('/data/manage.php', {
+    action: 'save', table: currentTable, pk_val: pkVal,
+    fields: JSON.stringify(fields)
+  }).then(() => toast('Row saved')).catch(e => toast(e.message, 'error'));
+}
+
+function addRow() {
+  const cols = tables.find(t => t.name === currentTable)?.columns || [];
+  const fields = {};
+  cols.forEach(c => { if (c.Key !== 'PRI') fields[c.Field] = ''; });
+  api('/data/manage.php', {
+    action: 'save', table: currentTable, pk_val: '',
+    fields: JSON.stringify(fields)
+  }).then(() => {
+    toast('Row added');
+    selectTable(currentTable);
+  }).catch(e => toast(e.message, 'error'));
+}
+
+async function deleteRow(pkVal) {
+  if (!await ttConfirm('Delete this record? This cannot be undone.')) return;
+  try {
+    await api('/data/manage.php', { action: 'delete', table: currentTable, pk_val: pkVal });
+    toast('Row deleted');
+    selectTable(currentTable);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function getSelectedPks() {
+  return Array.from(document.querySelectorAll('.bulk-cb:checked')).map(cb => cb.value);
+}
+
+function updateBulkControls() {
+  const sel = getSelectedPks();
+  const ctrl = document.getElementById('bulkControls');
+  const cb = document.getElementById('bulkSelectAll');
+  if (cb) cb.checked = sel.length > 0 && sel.length === document.querySelectorAll('.bulk-cb').length;
+  if (sel.length) {
+    ctrl.style.display = 'inline-flex';
+    ctrl.style.gap = '6px';
+    ctrl.style.alignItems = 'center';
+  } else {
+    ctrl.style.display = 'none';
+  }
+}
+
+function toggleSelectAll(checked) {
+  document.querySelectorAll('.bulk-cb').forEach(cb => cb.checked = checked);
+  updateBulkControls();
+}
+
+document.getElementById('bulkDeleteBtn').onclick = async function() {
+  const pks = getSelectedPks();
+  if (!pks.length) return toast('No rows selected', 'error');
+  if (!await ttConfirm('Delete ' + pks.length + ' selected records? This cannot be undone.')) return;
+  try {
+    await api('/data/manage.php', { action: 'bulk_delete', table: currentTable, pks: JSON.stringify(pks) });
+    toast('Deleted ' + pks.length + ' rows');
+    selectTable(currentTable);
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+document.getElementById('bulkExportBtn').onclick = function() {
+  const pks = getSelectedPks();
+  if (!pks.length) return toast('No rows selected', 'error');
+  const rows = currentRows.filter(r => pks.includes(String(r[currentPk])));
+  const cols = Object.keys(rows[0]);
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => {
+    const v = String(r[c] ?? '');
+    return v.includes(',') || v.includes('"') || v.includes('\n') ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }).join(','))].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = currentTable + '_export.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Exported ' + rows.length + ' rows');
+};
+
+document.getElementById('bulkClearBtn').onclick = function() {
+  document.getElementById('bulkSelectAll').checked = false;
+  document.querySelectorAll('.bulk-cb').forEach(cb => cb.checked = false);
+  updateBulkControls();
+};
+
+async function restoreBackup(e) {
+  e.preventDefault();
+  const file = document.getElementById('restoreFile').files[0];
+  if (!file) { toast('Select a .sql file first', 'error'); return; }
+  if (!await ttConfirm('Restore will OVERWRITE all current data. This cannot be undone. Proceed?', 'info')) return;
+  const btn = document.getElementById('restoreBtn');
+  btn.disabled = true; btn.textContent = 'Restoring…';
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(TT.base() + '/backup/restore.php', { method: 'POST', body: fd });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'Restore failed');
+    toast('Backup restored (' + j.data.statements + ' statements)');
+    selectTable(currentTable);
+  } catch (e) { toast(e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Restore backup'; }
+}
+
+function api(url, data) {
+  const fd = new FormData();
+  Object.keys(data).forEach(k => fd.append(k, data[k]));
+  return fetch(TT.base() + url, { method: 'POST', body: fd }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'Request failed'); return j; });
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast-msg' + (type === 'error' ? ' error' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+
+</body>
+</html>

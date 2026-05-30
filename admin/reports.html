@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Reports · TapTapos Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=1779900000" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+<script>
+(function(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem('tt_store_cache')||'{}');
+    const r = document.documentElement;
+    if (c.theme_primary) r.style.setProperty('--tt-primary', c.theme_primary);
+    if (c.theme_accent)  r.style.setProperty('--tt-accent',  c.theme_accent);
+    if (c.btn_hover_color) r.style.setProperty('--tt-hover', c.btn_hover_color);
+    if (c.font_family) {
+      const stacks = {Inter:"'Inter',sans-serif",'Plus Jakarta Sans':"'Plus Jakarta Sans',sans-serif",'System UI':'system-ui,sans-serif'};
+      r.style.setProperty('--tt-font', stacks[c.font_family] || stacks.Inter);
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left"><button id="hamburger" class="topbar-hamburger">☰</button><h1>Sales Reports</h1></div>
+      <div class="topbar-right"><div id="storePill" class="store-pill"></div></div>
+    </header>
+    <main class="content">
+      <div class="toolbar">
+        <label class="card-sub">From</label><input type="date" id="from" />
+        <label class="card-sub">To</label><input type="date" id="to" />
+        <button class="btn-secondary" id="presetToday">Today</button>
+        <button class="btn-secondary" id="preset7">7d</button>
+        <button class="btn-secondary" id="preset30">30d</button>
+        <div class="toolbar-spacer"></div>
+        <div style="display:flex;gap:6px;">
+          <a class="btn-secondary" id="expOrders">⇩ Orders CSV</a>
+          <a class="btn-secondary" id="expItems">⇩ Items CSV</a>
+          <a class="btn-secondary" id="expDaily">⇩ Daily CSV</a>
+          <a class="btn-secondary" id="printBtn">🖨 Print summary</a>
+        </div>
+      </div>
+
+      <section class="stat-grid">
+        <div class="stat-card"><div class="stat-card-label">Orders</div><div class="stat-card-value" id="kOrders">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Subtotal</div><div class="stat-card-value" id="kSub">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">VAT collected</div><div class="stat-card-value" id="kVat">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Total revenue</div><div class="stat-card-value" id="kTotal">—</div></div>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><div><h3>Daily sales</h3></div></header>
+        <div class="chart-wrap"><div id="dailyChart" class="chart-bars"></div></div>
+      </section>
+
+      <div class="row-2">
+        <section class="card">
+          <header class="card-head"><div><h3>Top items</h3></div></header>
+          <table class="tt-table">
+            <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead>
+            <tbody id="topBody"></tbody>
+          </table>
+        </section>
+        <section class="card">
+          <header class="card-head"><div><h3>Payments split</h3></div></header>
+          <table class="tt-table">
+            <thead><tr><th>Method</th><th>Orders</th><th>Total</th></tr></thead>
+            <tbody id="paySplit"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900000"></script>
+<script src="../assets/js/shell.js?v=1779900000"></script>
+<script>
+(async () => {
+  await TTShell.init('reports.html');
+  setRange(6);
+  document.getElementById('presetToday').onclick = () => { setRange(0); };
+  document.getElementById('preset7').onclick    = () => { setRange(6); };
+  document.getElementById('preset30').onclick   = () => { setRange(29); };
+  document.getElementById('from').onchange = load;
+  document.getElementById('to').onchange   = load;
+  document.getElementById('printBtn').onclick = () => window.print();
+  await load();
+})();
+
+function setRange(daysBack) {
+  const to   = new Date();
+  const from = new Date(); from.setDate(to.getDate() - daysBack);
+  document.getElementById('from').value = from.toISOString().slice(0,10);
+  document.getElementById('to').value   = to.toISOString().slice(0,10);
+  load();
+}
+
+async function load() {
+  const f = document.getElementById('from').value;
+  const t = document.getElementById('to').value;
+  if (!f || !t) return;
+  document.getElementById('expOrders').href = TT.exportURL('orders', f, t);
+  document.getElementById('expItems').href  = TT.exportURL('items',  f, t);
+  document.getElementById('expDaily').href  = TT.exportURL('sales_daily', f, t);
+
+  const rpt = await TT.reportSales(f, t);
+  document.getElementById('kOrders').textContent = rpt.kpi.orders_count;
+  document.getElementById('kSub').textContent   = TTfmt.money(rpt.kpi.subtotal_sum);
+  document.getElementById('kVat').textContent   = TTfmt.money(rpt.kpi.vat_sum);
+  document.getElementById('kTotal').textContent = TTfmt.money(rpt.kpi.total_sum);
+
+  // Daily chart
+  const chart = document.getElementById('dailyChart');
+  if (!rpt.daily.length) { chart.innerHTML = '<div class="empty-state" style="width:100%;">No sales in this range.</div>'; }
+  else {
+    const max = Math.max(...rpt.daily.map(d => Number(d.total_sum)));
+    chart.innerHTML = rpt.daily.map(d => {
+      const h = max ? Math.max(4, Math.round(Number(d.total_sum) / max * 180)) : 4;
+      const dayStr = new Date(d.day).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+      return `<div class="chart-bar" style="height:${h}px;" title="${dayStr}: ${TTfmt.money(d.total_sum)}">
+        <span class="chart-bar-value">${TTfmt.money(d.total_sum).replace('.00','')}</span>
+        <span class="chart-bar-label">${dayStr}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Top items
+  document.getElementById('topBody').innerHTML = rpt.top_items.length
+    ? rpt.top_items.map((it, i) => `<tr><td>${i+1}</td><td>${TTfmt.escape(it.name)}</td><td>${it.qty}</td><td>${TTfmt.money(it.revenue)}</td></tr>`).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">No items sold</td></tr>';
+
+  // Payments split
+  document.getElementById('paySplit').innerHTML = rpt.pay_split.length
+    ? rpt.pay_split.map(p => `<tr><td>${(p.payment_kind || '').toUpperCase()}</td><td>${p.orders_count}</td><td>${TTfmt.money(p.total_sum)}</td></tr>`).join('')
+    : '<tr><td colspan="3" style="text-align:center;color:#999;padding:20px;">No payments</td></tr>';
+}
+</script>
+
+</body>
+</html>

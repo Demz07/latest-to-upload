@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receipt · TapTapos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900004" />
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TapTapos">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+</head>
+<body style="background:#FAFAF7;">
+
+<div class="k-receipt-wrap">
+  <div class="k-receipt" id="receipt">
+    <div class="k-receipt-head">
+      <img id="storeLogo" class="k-receipt-logo" style="display:none;" alt="" />
+      <h2 id="storeName">—</h2>
+      <div class="sub" id="storeAddr"></div>
+      <div class="sub" id="storePhone"></div>
+    </div>
+    <hr class="k-receipt-divider" />
+    <div class="k-receipt-order">
+      <div class="lbl">Your order number</div>
+      <div class="no" id="orderNo">—</div>
+      <div class="sub" id="orderTime"></div>
+    </div>
+    <div class="k-receipt-items" id="rItems"></div>
+    <div class="k-receipt-totals">
+      <div class="k-receipt-row"><span class="name">Subtotal</span><span class="amt" id="rSub">—</span></div>
+      <div class="k-receipt-row" id="rVatLine"><span class="name">VAT</span><span class="amt" id="rVat">—</span></div>
+      <div class="k-receipt-row total"><span class="name">Total</span><span class="amt" id="rTot">—</span></div>
+    </div>
+    <div class="k-receipt-meta">
+      <div class="k-receipt-meta-row"><span class="label">Payment</span><span class="value" id="rPay">—</span></div>
+      <div class="k-receipt-meta-row"><span class="label">Status</span><span class="value" id="rStatus">—</span></div>
+      <div class="k-receipt-meta-row" id="rCustRow" style="display:none;"><span class="label">Customer</span><span class="value" id="rCust">—</span></div>
+    </div>
+    <div class="k-receipt-foot" id="rFoot">—</div>
+  </div>
+
+  <div class="k-receipt-actions no-print">
+    <button class="k-btn-secondary" onclick="window.print()">&#x1F5A8; Print</button>
+    <button class="k-btn-primary" id="downloadBtn">&#x2B07; Save image</button>
+  </div>
+  <div class="no-print" style="text-align:center;margin-top:14px;">
+    <a href="status.html?o=" id="statusLink" style="color:#666;font-size:13px;">Track this order &rarr;</a>
+    &nbsp; &middot; &nbsp;
+    <a href="index.html" id="orderAgainLink" style="color:#666;font-size:13px;">Order again</a>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1779900004"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const orderNo = params.get('o');
+if (!orderNo) { location.href = 'index.html'; }
+let _store, _order;
+
+(async () => {
+  let order, store;
+  try {
+    const slug = kioskSlug();
+    store = slug ? await TT.getStoreBySlug(slug) : await TT.getStore();
+    kioskSetContext(store);
+    _faviconInit(store.logo_url);
+    order = await TT.getOrder(orderNo, store.id);
+  } catch (e) {
+    document.body.innerHTML = `<div style="padding:60px;text-align:center;"><h2>Order not found</h2><p style="color:#888;">${e.message}</p><a href="index.html">&larr; Back to menu</a></div>`;
+    return;
+  }
+
+  _store = store; _order = order;
+  applyStoreTheme(store);
+
+  const logoUrl = store.logo_url || store.platform_logo_url;
+  const logoEl = document.getElementById('storeLogo');
+  if (logoUrl) {
+    logoEl.src = logoUrl;
+    logoEl.style.display = 'block';
+  }
+
+  document.getElementById('storeName').textContent = store.store_name;
+  document.getElementById('storeAddr').textContent = store.store_address || '';
+  document.getElementById('storePhone').textContent = store.store_phone || '';
+  document.getElementById('orderNo').textContent = '#' + order.order_no;
+  document.getElementById('orderTime').textContent = TTfmt.date(order.created_at);
+
+  document.getElementById('rItems').innerHTML = order.items.map(it => `
+    <div class="k-receipt-row">
+      <span class="name">${TTfmt.escape(it.name_snapshot)}${it.variants_text ? `<div style="font-size:11px;color:#999;">${TTfmt.escape(it.variants_text)}</div>` : ''}</span>
+      <span class="qty">${it.quantity}&times;</span>
+      <span class="amt">${TTfmt.money(it.line_total, '₱')}</span>
+    </div>`).join('');
+
+  document.getElementById('rSub').textContent = TTfmt.money(order.subtotal, '₱');
+  document.getElementById('rVat').textContent = TTfmt.money(order.vat, '₱');
+  document.getElementById('rTot').textContent = TTfmt.money(order.total, '₱');
+  if (Number(order.vat) === 0) document.getElementById('rVatLine').style.display = 'none';
+  document.getElementById('rPay').textContent = (order.payment_kind || '').toUpperCase() + (order.payment_ref ? ' &middot; ' + order.payment_ref : '');
+  document.getElementById('rStatus').textContent = order.status.toUpperCase();
+
+  if (order.customer_name) {
+    document.getElementById('rCust').textContent = order.customer_name;
+    document.getElementById('rCustRow').style.display = '';
+  }
+
+  document.getElementById('rFoot').textContent = store.receipt_footer || 'Salamat po!';
+  document.getElementById('statusLink').href = kioskLink('status.html?o=' + encodeURIComponent(order.order_no));
+  document.getElementById('orderAgainLink').href = kioskLink('index.html');
+
+  document.getElementById('downloadBtn').onclick = downloadPNG;
+})();
+
+async function downloadPNG() {
+  const btn = document.getElementById('downloadBtn');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  try {
+    const store = _store, order = _order;
+    const primary = store.theme_primary || '#C53030';
+    const W = 420;
+    const scale = 2;
+    const pad = 28;
+    let y = pad;
+
+    function dim(h) { y += h; return y - h; }
+
+    function line(oy, color, dash) {
+      ctx.save();
+      ctx.strokeStyle = color || '#e0e0e0';
+      ctx.lineWidth = 1.5;
+      if (dash) ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(pad, oy + 8); ctx.lineTo(W - pad, oy + 8); ctx.stroke();
+      ctx.restore();
+    }
+
+    function text(t, size, weight, color, align) {
+      ctx.fillStyle = color || '#1a1a1a';
+      ctx.font = (weight || '400') + ' ' + size + 'px Inter, sans-serif';
+      ctx.textAlign = align || 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(t), align === 'left' ? pad : align === 'right' ? W - pad : W / 2, y);
+    }
+
+    function row(label, val, oy, valColor) {
+      ctx.fillStyle = '#555';
+      ctx.font = '400 13px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(String(label), pad, oy);
+      ctx.fillStyle = valColor || '#1a1a1a';
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(val), W - pad, oy);
+    }
+
+    // Pre-calc height
+    const itemsH = (order.items || []).length * 32;
+    const hasLogo = !!(store.logo_url || store.platform_logo_url);
+    const logoH = hasLogo ? 72 : 0;
+    const totalH = pad + logoH + 30 + 40 + 20 + 80 + 20 + itemsH + 100 + 60 + 40 + pad;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W * scale; canvas.height = totalH * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // White receipt bg
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, W, totalH, 16);
+    ctx.fill();
+
+    // Punch ticket holes on sides
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(0, 160, 14, 0, Math.PI * 2);
+    ctx.arc(W, 160, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Logo
+    if (hasLogo) {
+      const logoUrl = store.logo_url || store.platform_logo_url;
+      const img = await new Promise(resolve => {
+        const i = new Image(); i.crossOrigin = 'anonymous';
+        i.onload = () => resolve(i);
+        i.onerror = () => resolve(null);
+        i.src = logoUrl;
+      });
+      if (img) {
+        const lw = 56, lh = 56;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - lw / 2, y - 4, lw, lh, 10);
+        ctx.clip();
+        ctx.drawImage(img, W / 2 - lw / 2, y - 4, lw, lh);
+        ctx.restore();
+        y += 64;
+      } else {
+        y += 8;
+      }
+    }
+
+    text(store.store_name || 'Store', 20, '700');
+    y += 30;
+    if (store.store_address) { text(store.store_address, 12, '400', '#888'); y += 18; }
+    if (store.store_phone) { text(store.store_phone, 12, '400', '#888'); y += 18; }
+
+    line(y, '#ccc', true);
+    y += 20;
+
+    // Order number box
+    const boxY = y; const boxH = 74; const boxPad = 14;
+    ctx.fillStyle = primary + '14';
+    ctx.beginPath(); ctx.roundRect(pad, boxY, W - pad * 2, boxH, 10); ctx.fill();
+    ctx.strokeStyle = primary + '26';
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(pad, boxY, W - pad * 2, boxH, 10); ctx.stroke();
+
+    text('Your order number', 11, '600', '#999');
+    y += 16;
+    text('#' + (order.order_no || ''), 28, '800', primary);
+    y += 36;
+    if (order.created_at) { text(TTfmt.date(order.created_at), 11, '400', '#999'); y += 14; }
+    y = boxY + boxH + 16;
+
+    line(y, '#ccc', true);
+    y += 16;
+
+    // Items
+    (order.items || []).forEach(it => {
+      const name = TTfmt.escape(it.name_snapshot || 'Item');
+      const qty = it.quantity || 1;
+      const amt = TTfmt.money(it.line_total || 0, '₱');
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = '500 14px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(name, pad, y);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#999';
+      ctx.font = '400 13px Inter, sans-serif';
+      ctx.fillText(qty + '×', W / 2, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.fillText(amt, W - pad, y);
+      y += 28;
+      if (it.variants_text) {
+        ctx.fillStyle = '#999';
+        ctx.font = '400 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(TTfmt.escape(it.variants_text), pad + 6, y);
+        y += 18;
+      }
+    });
+
+    line(y, '#ccc', true);
+    y += 16;
+
+    // Totals
+    const vatOn = Number(order.vat) > 0;
+    row('Subtotal', TTfmt.money(order.subtotal || 0, '₱'), y); y += 24;
+    if (vatOn) { row('VAT', TTfmt.money(order.vat || 0, '₱'), y); y += 24; }
+
+    // Total row with top border
+    const totY = y;
+    ctx.strokeStyle = '#ddd'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad, totY); ctx.lineTo(W - pad, totY); ctx.stroke();
+    y += 12;
+
+    ctx.fillStyle = primary;
+    ctx.font = '800 20px Inter, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('Total', pad, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(TTfmt.money(order.total || 0, '₱'), W - pad, y);
+    y += 30;
+
+    // Meta
+    line(y, '#ddd', true);
+    y += 16;
+
+    function metaRow(l, v, oy) {
+      ctx.fillStyle = '#888';
+      ctx.font = '400 12px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(String(l), pad, oy);
+      ctx.fillStyle = '#555';
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(v || '—'), W - pad, oy);
+    }
+
+    const payText = ((order.payment_kind || '')).toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
+    metaRow('Payment', payText, y); y += 20;
+    metaRow('Status', (order.status || '').toUpperCase(), y); y += 20;
+    if (order.customer_name) { metaRow('Customer', order.customer_name, y); y += 20; }
+
+    line(y, '#ccc', true);
+    y += 16;
+
+    // Footer
+    ctx.fillStyle = '#999';
+    ctx.font = '400 12px Inter, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(store.receipt_footer || 'Salamat po!', W / 2, y);
+
+    // Cap height to actual content
+    const finalH = y + 40;
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = W * scale; finalCanvas.height = finalH * scale;
+    const fctx = finalCanvas.getContext('2d');
+    fctx.drawImage(canvas, 0, 0);
+
+    const link = document.createElement('a');
+    link.download = 'receipt_' + orderNo + '.png';
+    link.href = finalCanvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('Could not generate image.\n\n' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '\u2B07 Save image';
+}
+
+function applyStoreTheme(s) {
+  if (s.theme_primary) document.documentElement.style.setProperty('--k-primary', s.theme_primary);
+  if (s.theme_accent) document.documentElement.style.setProperty('--k-accent', s.theme_accent);
+  if (s.theme_bg) document.documentElement.style.setProperty('--k-bg', s.theme_bg);
+  if (s.btn_hover_color) document.documentElement.style.setProperty('--k-hover', s.btn_hover_color);
+  if (s.btn_glow_color) document.documentElement.style.setProperty('--k-glow-color', s.btn_glow_color);
+  if (s.font_family) document.documentElement.style.setProperty('--k-font', fontStack(s.font_family));
+  if (s.font_size_base) document.documentElement.style.setProperty('--k-base-font-size', `${Math.max(14, Math.min(22, Number(s.font_size_base) + 2 || 16))}px`);
+}
+function fontStack(name) {
+  var s = {
+    'Inter': "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    'Plus Jakarta Sans': "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    'System UI': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    'Segoe UI': "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+    'Arial': 'Arial, Helvetica, sans-serif',
+    'Verdana': 'Verdana, Geneva, sans-serif',
+    'Georgia': "Georgia, 'Times New Roman', serif"
+  };
+  return s[name] || s['Inter'];
+}
+function _faviconInit(logoUrl) {
+  const s = document.createElement('script');
+  s.src = '../assets/js/favicon-badge.js';
+  s.onload = () => TTFavicon.init(logoUrl);
+  document.head.appendChild(s);
+}
+</script>
+
+</body>
+</html>

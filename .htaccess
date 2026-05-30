@@ -1,0 +1,26 @@
+# TapTapos — Apache config
+# Block direct access to PHP includes
+<FilesMatch "^(_bootstrap|_config)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Don't list directories
+Options -Indexes
+
+# Force UTF-8
+AddDefaultCharset UTF-8
+
+# Correct MIME types for PWA files
+AddType application/json .json
+AddType application/manifest+json .webmanifest
+AddType text/javascript .js
+
+# Default to index.html
+DirectoryIndex index.html index.php
+
+# Cache assets (1 week)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|json|png|jpg|jpeg|gif|svg|webp|woff|woff2)$">
+    Header set Cache-Control "max-age=604800, public"
+  </FilesMatch>
+</IfModule>
