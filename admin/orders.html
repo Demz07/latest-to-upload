@@ -164,6 +164,12 @@ async function load(highlight) {
   }
   const newIds = new Set(list.map(o => o.id));
   q.innerHTML = list.map(function(o) { return orderCard(o, store, cfg); }).join('');
+  requestAnimationFrame(() => {
+    q.querySelectorAll('.queue-card').forEach((el, i) => {
+      el.style.animationDelay = `${i * 0.05}s`;
+      el.classList.add('tt-stagger');
+    });
+  });
   // Pulse new entries since last load
   if (!highlight) {
     list.forEach(function(o) {

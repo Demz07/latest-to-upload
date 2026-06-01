@@ -86,6 +86,12 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 01:01 PM
+- Major businesses list redesign: grid now uses `repeat(auto-fill, minmax(280px, 1fr))` for fixed 280px card widths that naturally respond 4→3→2 cols. Cards fixed at 200px height with column justify-content:center. List view now has border-bottom dividers + soft gray hover (--tt-line-2) on each item, delete button always visible. View toggle active state now uses filled `--tt-primary` background (not white). Cleaned up duplicate/old CSS rules. Files: `assets/css/style.css`. Synced to mirror.
+### 2026-06-01 12:12 PM
+- Added animations to business list: staggered `bizFadeScale` entrance on render, `bizSlideFade` transition on list/grid toggle. Added `min-height: 180px` for fixed card heights in grid view. Grid columns: 2 cols phone, 3 cols tablet, 4 cols desktop (unchanged from current). Files: `assets/css/style.css`, `admin/businesses.html`. Synced to mirror.
+### 2026-06-01 11:11 AM
+- Redesigned business list grid view: cards now vertical/stacked (logo 72x72 centered on top, text below). List view stays horizontal. Consolidated duplicate mobile media queries. Fixed push subscription flow (unsubscribe stale subs before re-subscribing). Files: `assets/css/style.css`, `assets/js/shell.js`. Synced to mirror.
 ### 2026-06-01 10:59 AM
 - Fixed #bizForm button alignment — wrapped `.btn-primary` in `<div class="field"><label>&nbsp;</label></div>` so button height matches inputs/selects vertically. File: `admin/businesses.html`. Synced to mirror.
 ### 2026-06-01 10:40 AM (2nd update)

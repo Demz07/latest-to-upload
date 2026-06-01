@@ -72,12 +72,11 @@ const TTShell = {
       const reg = await navigator.serviceWorker.ready;
       const vapidKey = 'BK6b5jQovAkXMtLbEmZh5lbCAmg3J2t7SGcN1Vm4IXNPjlPx78Ea4waVH0NfcXT7STU5TYIyvbesRWUODdYb-Jc';
       let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        });
-      }
+      if (sub) await sub.unsubscribe();
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
       const auth = sub.toJSON();
       await TT.request('push/subscribe.php', {
         method: 'POST',

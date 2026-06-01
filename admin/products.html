@@ -843,6 +843,12 @@
     </div>`;
           })
           .join("");
+        requestAnimationFrame(() => {
+          grid.querySelectorAll('.prod-card').forEach((el, i) => {
+            el.style.animationDelay = `${i * 0.04}s`;
+            el.classList.add('tt-stagger');
+          });
+        });
         updateBulkBar();
       }
 

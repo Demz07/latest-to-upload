@@ -123,6 +123,13 @@
       document.getElementById('deleteModalBody').textContent = `Permanently delete ${name}? All products, orders, categories, payments, and settings will be removed. This cannot be undone.`;
       document.getElementById('deleteModal').style.display = 'flex';
     });
+
+    requestAnimationFrame(() => {
+      box.querySelectorAll('.business-card-wrap').forEach((el, i) => {
+        el.style.animationDelay = `${i * 0.04}s`;
+        el.classList.add('biz-enter');
+      });
+    });
   }
 
   function setView(view) {
@@ -142,7 +149,18 @@
 
   document.getElementById('viewToggle').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-view]');
-    if (btn) setView(btn.dataset.view);
+    if (btn) {
+      const box = document.getElementById('bizList');
+      const wraps = box.querySelectorAll('.business-card-wrap');
+      wraps.forEach(el => el.classList.remove('biz-enter'));
+      box.classList.add('biz-switching');
+      void box.offsetHeight;
+      wraps.forEach(el => { el.style.animationDelay = '0s'; });
+      setView(btn.dataset.view);
+      requestAnimationFrame(() => {
+        box.classList.remove('biz-switching');
+      });
+    }
   });
 
   document.getElementById('deleteCancelBtn').onclick = () => {

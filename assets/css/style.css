@@ -2213,18 +2213,74 @@ body.theme-brutalism { all: unset; }
 /* Account business chooser */
 .business-page { min-height: 100dvh; background: var(--tt-bg); padding: 28px; }
 .business-shell { max-width: 980px; margin: 0 auto; }
-.business-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; align-content: start; }
-.business-grid.list-view { grid-template-columns: 1fr; }
-.business-card { text-align: left; border: 1px solid var(--tt-line); background: var(--tt-card); border-radius: var(--tt-radius); padding: 16px; display: flex; gap: 12px; align-items: center; cursor: pointer; transition: border-color .15s, transform .15s; position: relative; }
-.business-card:hover { border-color: var(--tt-primary); transform: translateY(-1px); }
-.business-logo { width: 44px; height: 44px; border-radius: 10px; background: var(--tt-primary); color:#fff; display:grid; place-items:center; font-weight:800; overflow:hidden; flex:0 0 auto; }
+.business-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; align-content: start; }
+.business-grid.list-view { grid-template-columns: 1fr; gap: 0; }
+
+.business-card { text-align: center; border: 1px solid var(--tt-line); background: var(--tt-card); border-radius: var(--tt-radius); padding: 24px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; position: relative; }
+.business-card:hover { border-color: var(--tt-primary); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(17,24,39,.10); }
+.business-logo { width: 72px; height: 72px; border-radius: 14px; background: var(--tt-primary); color:#fff; display:grid; place-items:center; font-weight:800; font-size:28px; overflow:hidden; flex:0 0 auto; }
 .business-logo img { width:100%; height:100%; object-fit:cover; }
-.business-card strong { display:block; font-size:15px; }
-.business-card .biz-name { display:block; color:var(--tt-ink-3); font-size:12px; margin-top:3px; }
+.business-card strong { display:block; font-size:15px; margin-top:4px; }
+.business-card .biz-name { display:block; color:var(--tt-ink-3); font-size:12px; margin-top:2px; }
+
+/* Fixed-height cards in grid view */
+.business-grid:not(.list-view) .business-card {
+  height: 200px;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
 .business-create-card { margin-top: 18px; }
 
 .business-card-wrap {
   position: relative;
+}
+
+/* List view: border dividers + gray hover, delete button always visible */
+.business-grid.list-view .business-card-wrap {
+  border-bottom: 1px solid var(--tt-line);
+  transition: background .15s;
+}
+.business-grid.list-view .business-card-wrap:last-child {
+  border-bottom: none;
+}
+.business-grid.list-view .business-card-wrap:hover {
+  background: var(--tt-line-2);
+}
+.business-grid.list-view .business-delete-btn {
+  opacity: 1;
+  position: static;
+  margin-left: auto;
+}
+
+/* Generic staggered entrance animation */
+.tt-stagger {
+  opacity: 0;
+  animation: ttFadeIn .35s ease forwards;
+}
+@keyframes ttFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Staggered entrance animation */
+.business-card-wrap.biz-enter {
+  opacity: 0;
+  animation: bizFadeScale .4s ease forwards;
+}
+.business-grid.biz-switching .business-card-wrap {
+  opacity: 0;
+  animation: bizSlideFade .3s ease forwards;
+}
+@keyframes bizFadeScale {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes bizSlideFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .business-delete-btn {
   position: absolute;
@@ -2246,10 +2302,6 @@ body.theme-brutalism { all: unset; }
 }
 .business-card:hover .business-delete-btn {
   opacity: 1;
-}
-.business-grid.list-view .business-delete-btn {
-  top: 50%;
-  transform: translateY(-50%);
 }
 .business-delete-btn:hover {
   color: var(--tt-danger);
@@ -2283,36 +2335,48 @@ body.theme-brutalism { all: unset; }
   color: var(--tt-ink-2);
 }
 .view-toggle button.active {
-  background: #fff;
-  color: var(--tt-primary);
-  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  background: var(--tt-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--tt-primary) 35%, transparent);
 }
 
 /* List view for businesses */
-.business-grid.list-view .business-card {
-  width: 100%;
-  padding: 12px 16px;
+.business-grid.list-view .business-card-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
 }
 .business-grid.list-view .business-card {
+  flex: 1;
   flex-direction: row;
+  text-align: left;
   align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
 }
 .business-grid.list-view .business-logo {
   width: 36px;
   height: 36px;
   font-size: 14px;
+  border-radius: 8px;
 }
 .business-grid.list-view .business-card strong {
   font-size: 14px;
+  margin-top: 0;
 }
 .business-grid.list-view .biz-name {
   font-size: 12px;
 }
+.business-grid.list-view .business-card > div:last-child {
+  flex: 1;
+}
 @media (max-width: 560px) {
   .view-toggle { margin-right: 0; }
-  .business-grid.list-view { grid-template-columns: 1fr; }
+  .business-page { padding: 16px; }
+  .business-page .page-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .business-page .page-head > div { flex: 1; }
+  .business-page .page-head .page-head-actions { justify-content: flex-end; }
 }
-
 /* Modal overlay + dialog */
 .modal-overlay {
   position: fixed;
@@ -2392,13 +2456,6 @@ body.theme-brutalism { all: unset; }
   background: var(--tt-line-2);
 }
 
-@media (max-width: 560px) {
-  .business-page { padding: 16px; }
-  .business-grid { grid-template-columns: 1fr; }
-  .business-page .page-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .business-page .page-head > div { flex: 1; }
-  .business-page .page-head .page-head-actions { justify-content: flex-end; }
-}
 /* Touch devices: always show delete button */
 @media (hover: none) {
   .business-delete-btn { opacity: 1; }

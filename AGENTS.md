@@ -86,6 +86,7 @@ No build system or test framework is set up. The project is pure PHP + vanilla J
 
 ### What was done recently
 
+- Redesigned business list grid view: cards now vertical/stacked (logo 72x72 centered on top, text below), list view stays horizontal. Fixed push subscription flow (unsubscribe stale subs first). Files: `assets/css/style.css`, `assets/js/shell.js`
 - Status flow: all 6 statuses now toggleable (removed `always` lock). Fixed `.sf-toggle` width and `.sf-row` gap to prevent overlapping UI. Files: `admin/branding.html`
 - Dynamic empty state in orders page — shows active tab label (e.g. "No Preparing orders right now.") instead of hardcoded text. Files: `admin/orders.html`
 - Fixed trash icon position: grid view = top-right corner, list view = vertically centered. Split CSS for `.business-delete-btn`. Files: `assets/css/style.css`
@@ -102,3 +103,5 @@ No build system or test framework is set up. The project is pure PHP + vanilla J
 - Added product variation price display ("Starts at ₱X")
 - Fixed `&middot;` rendering (use `·` UTF-8 character instead of HTML entity in JS)
 - Set push TTL to 86400s (24h) and urgency to high for reliable delivery
+
+
