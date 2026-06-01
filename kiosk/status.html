@@ -62,7 +62,7 @@
         <div id="itemsList" class="k-status-items"></div>
 
         <div class="k-status-total"><span>Total</span><span id="totalAmount"></span></div>
-        <div class="k-status-refresh">Auto-refreshing every 6s · last update: <span id="lastUpdate">just now</span></div>
+        <div class="k-status-refresh">Auto-refreshing every <span id="pollInterval">3</span>s · last update: <span id="lastUpdate">just now</span></div>
       </div>
     </section>
   </div>
@@ -73,6 +73,8 @@ const $ = (s) => document.querySelector(s);
 let pollTimer = null;
 let activeOrderNo = null;
 let _storeData = null;
+
+const POLL_INTERVAL = 3000;
 
 const STATUS_COLORS = {
   pending: { color: '#F59E0B', bg: '#FEF3C7' },
@@ -225,7 +227,7 @@ function start(orderNo, opts = {}) {
   startPolling(orderNo);
 }
 
-function startPolling(orderNo) { stopPolling(); pollTimer = setInterval(() => fetchOrder(orderNo), 6000); }
+function startPolling(orderNo) { stopPolling(); pollTimer = setInterval(() => fetchOrder(orderNo), POLL_INTERVAL); }
 function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
 function applyStoreTheme(s) {

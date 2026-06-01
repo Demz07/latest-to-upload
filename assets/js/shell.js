@@ -126,7 +126,7 @@ const TTShell = {
           <button class="topbar-hamburger" id="hamburger" aria-label="Menu">${icon('menu')}</button>
           <h1>${document.querySelector('title')?.textContent?.split('·')[0]?.trim() || 'Admin'}</h1>
         </div>
-        <div class="topbar-right"><div id="storePill" class="store-pill"><span>${name}</span></div></div>`;
+        <div class="topbar-right"><div id="storePill" class="store-pill"><span>${name}</span></div>${activePage === 'orders.html' ? '<div class="view-toggle"><button class="view-btn active" id="gridViewBtn" title="Grid view">▦</button><button class="view-btn" id="kanbanViewBtn" title="Kanban view">☰</button></div>' : ''}</div>`;
     }
 
     const sidebar = document.getElementById('sidebar');

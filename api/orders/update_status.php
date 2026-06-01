@@ -17,4 +17,26 @@ tt_db()->prepare('UPDATE orders SET ' . implode(', ', $set) . ' WHERE id = ? AND
 
 $r = tt_db()->prepare('SELECT * FROM orders WHERE id = ?');
 $r->execute([$id]);
-tt_ok($r->fetch());
+$order = $r->fetch();
+
+$cfg = [];
+try {
+    $sc = tt_db()->prepare('SELECT status_config FROM stores WHERE id = ?');
+    $sc->execute([$u['store_id']]);
+    $raw = $sc->fetchColumn();
+    if ($raw) $cfg = json_decode($raw, true) ?: [];
+} catch (Throwable $e) {}
+$labels = $cfg['labels'] ?? [];
+$status_label = $labels[$status] ?? ucfirst($status);
+
+require_once __DIR__ . '/../push/send.php';
+$store_id = (int)$u['store_id'];
+$title = 'Order #' . $order['order_no'] . ' — ' . $status_label;
+$body = ($order['customer_name'] ?: 'Guest') . ' | ₱' . number_format($order['total'], 2);
+tt_send_push($store_id, $title, $body, [
+  'data' => ['order_id' => $id, 'url' => '/admin/orders.html'],
+  'tag' => 'tt-order-' . $id,
+  'requireInteraction' => false,
+]);
+
+tt_ok($order);

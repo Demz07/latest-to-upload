@@ -33,7 +33,7 @@
 - **Favicon badge**: `assets/js/favicon-badge.js`
 - **Admin pages** (12): `admin/{dashboard,orders,products,inventory,payment,branding,reports,account,businesses,byod,data,kiosk-preview}.html`
 - **Kiosk pages** (4): `kiosk/{index,checkout,status,receipt}.html`
-- **API endpoints** (19): `api/auth/{login,logout,register,me,forgot-password,reset-password,change_password}.php`, `api/orders/{create,list,get,by_device,update_status}.php`, `api/products/index.php`, `api/categories/index.php`, `api/store/{get,update,payment_methods}.php`, `api/businesses/{list,create,select,delete}.php`, `api/reports/{sales,export}.php`, `api/uploads/{upload,delete}.php`, `api/backup/{export,restore}.php`, `api/data/manage.php`, `api/push/{subscribe,send}.php`, `api/system/lan-ip.php`, `api/migrate.php`
+- **API endpoints** (19): `api/auth/{login,logout,register,me,forgot-password,reset_password,change_password}.php`, `api/orders/{create,list,get,by_device,update_status}.php`, `api/products/index.php`, `api/categories/index.php`, `api/store/{get,update,payment_methods}.php`, `api/businesses/{list,create,select,delete}.php`, `api/reports/{sales,export}.php`, `api/uploads/{upload,delete}.php`, `api/backup/{export,restore}.php`, `api/data/manage.php`, `api/push/{subscribe,send}.php`, `api/system/lan-ip.php`, `api/migrate.php`
 - **Uploads**: `uploads/logos/`, `uploads/products/`, `uploads/qr/`, `uploads/receipts/`
 - **Root files**: `index.html`, `reset-password.html`, `favicon.png`, `icon-*.png`, `manifest.json`, `manifest-kiosk.json`, `.htaccess`, `composer.json`, `composer.lock`
 
@@ -86,6 +86,22 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 09:27 PM
+- Fixed refresh button: wrapped in async with try/catch + error logging. Added safety check in load() kanban branch to call renderKanban() if DOM not ready. Also removed hardcoded password from index.html. Files: admin/orders.html, index.html. Synced to mirror.
+### 2026-06-01 09:04 PM
+- Removed hardcoded password `value="taptapos123"` from index.html login form. Password field now starts empty. File: index.html. Synced to mirror.
+### 2026-06-01 08:53 PM
+- Kanban view now always fetches ALL statuses (ignores active filter tab) so orders show regardless of which tab was selected in grid view. Empty state message "No active orders right now." now renders inside kanban columns when no orders. File: admin/orders.html. Synced to mirror.
+### 2026-06-01 08:27 PM
+- Added push notification to `api/orders/update_status.php` — now sends push to admin subscribers whenever order status changes (same as create.php does on new order). Fixes admin not receiving push when Kanban drag-drop changes order status. Also fixed SyntaxError in kiosk/status.html (dangling STATUS_COLORS properties after bad edit), and reduced kiosk polling to 3s. Files: api/orders/update_status.php, kiosk/status.html. Synced to mirror.
+### 2026-06-01 08:06 PM
+- Reduced kiosk status page polling from 6s to 3s (POLL_INTERVAL constant in kiosk/status.html) so customer-facing status updates faster after admin changes via Kanban. Also updated "Auto-refreshing every Xs" text to be dynamic. File: kiosk/status.html. Synced to mirror.
+### 2026-06-01 07:53 PM
+- Fixed kanban layout: `.kanban-board` now uses `flex:1; min-height:0; overflow-x:auto; overflow-y:hidden` so it fills screen and scrolls horizontally. `.kanban-col` uses `height:100%; overflow:hidden`. `.kanban-col-body` uses `flex:1; min-height:0; overflow-y:auto` so each column scrolls its cards vertically. `.content` and `.main` updated with `flex:1; min-height:0` for proper flex stretching. Also made view-toggle only appear on Order Queue page by making it conditional in shell.js renderShell (activePage === 'orders.html'). Files: assets/css/style.css, assets/js/shell.js. Synced to mirror.
+### 2026-06-01 07:39 PM
+- Hotfix: gridViewBtn was null because `TTShell.renderShell()` overwrites topbar-right HTML (including our view-toggle buttons) when it initializes. Moved view-toggle buttons INTO renderShell's topbar-right string in assets/js/shell.js, removed duplicate buttons from admin/orders.html HTML. Synced to mirror.
+### 2026-06-01 07:23 PM
+- Added Grid/Kanban toggle to Order Queue (admin/orders.html). Kanban view shows one column per configured status (all 6: pending/paid/preparing/ready/completed/cancelled), drag-drop to move orders between statuses, touch support for mobile/tablet. Grid view unchanged. View preference saved to localStorage. Full-stack: CSS (style.css + --tt-surface-2 var), orders.html (toggle buttons, setView(), renderKanban(), kanbanCol(), kanbanCard(), modified load() for dual-view, attachDragListeners() + touch handlers). Files: admin/orders.html, assets/css/style.css. Synced to mirror. Bumped CSS ?v= to 1780312972.
 ### 2026-06-01 01:01 PM
 - Major businesses list redesign: grid now uses `repeat(auto-fill, minmax(280px, 1fr))` for fixed 280px card widths that naturally respond 4→3→2 cols. Cards fixed at 200px height with column justify-content:center. List view now has border-bottom dividers + soft gray hover (--tt-line-2) on each item, delete button always visible. View toggle active state now uses filled `--tt-primary` background (not white). Cleaned up duplicate/old CSS rules. Files: `assets/css/style.css`. Synced to mirror.
 ### 2026-06-01 12:12 PM
@@ -109,3 +125,5 @@
 ### 2026-06-01 02:00 AM
 - SMB generalization (full-stack): made dine_option optional/configurable per store with toggle UI in Branding & Theme admin page, renamed F&B labels to generic terms across all files, updated seed defaults (categories/taglines/receipt footer) for non-F&B businesses, added order_type_enabled + order_type_label columns to stores table via migrate.php, bumped SW to tt-v6 with generic manifest descriptions. CRITICAL RULE added: always update ALL layers (backend + frontend + admin UI + kiosk UI)
 - Initialized project session memory + full system overview
+
+(End of file - total 131 lines)

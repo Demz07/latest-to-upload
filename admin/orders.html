@@ -8,7 +8,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
+    <link rel="stylesheet" href="../assets/css/style.css?v=1780312972" />
     <script>
       (function () {
         try {
@@ -123,6 +123,8 @@
       let lastIds = new Set();
       let queueStaggeredOnce = false;
 
+      const ALL_STATUSES = ["pending", "paid", "preparing", "ready", "completed", "cancelled"];
+
       /* Status config helpers */
       function parseStatusConfig(s) {
         if (!s || typeof s === "string") {
@@ -200,6 +202,42 @@
       (async () => {
         await TTShell.init("orders.html");
         renderStatusTabs(TTShell.store);
+
+        // View toggle
+        const PREF_KEY = "tt_queue_view";
+        const gridBtn = document.getElementById("gridViewBtn");
+        const kanbanBtn = document.getElementById("kanbanViewBtn");
+        const saved = localStorage.getItem(PREF_KEY) || "grid";
+        if (saved === "kanban") {
+          document.getElementById("queue").classList.remove("queue-grid");
+          document.getElementById("queue").classList.add("kanban-board");
+          gridBtn.classList.remove("active");
+          kanbanBtn.classList.add("active");
+          document.getElementById("statusFilter").style.display = "none";
+        }
+        gridBtn.onclick = () => setView("grid");
+        kanbanBtn.onclick = () => setView("kanban");
+        function setView(v) {
+          localStorage.setItem(PREF_KEY, v);
+          const q = document.getElementById("queue");
+          const tabs = document.getElementById("statusFilter");
+          if (v === "kanban") {
+            q.classList.remove("queue-grid");
+            q.classList.add("kanban-board");
+            tabs.style.display = "none";
+            gridBtn.classList.remove("active");
+            kanbanBtn.classList.add("active");
+            renderKanban();
+          } else {
+            q.classList.remove("kanban-board");
+            q.classList.add("queue-grid");
+            tabs.style.display = "";
+            gridBtn.classList.add("active");
+            kanbanBtn.classList.remove("active");
+            load(true);
+          }
+        }
+
         document
           .getElementById("statusFilter")
           .addEventListener("click", (e) => {
@@ -211,7 +249,14 @@
             tab.classList.add("active");
             load(true);
           });
-        document.getElementById("refreshBtn").onclick = () => load(true);
+        document.getElementById("refreshBtn").onclick = async () => {
+          try {
+            await load(true);
+          } catch (e) {
+            console.error("[TapTapos] Refresh failed:", e);
+            ttToast("Refresh failed: " + e.message, "error");
+          }
+        };
         await load(true);
         // Poll every 4s
         setInterval(() => load(false), 4000);
@@ -245,9 +290,12 @@
         var store = TTShell.store;
         var cfg =
           store._sc || (store._sc = parseStatusConfig(store.status_config));
+        const isKanban = document.getElementById("queue").classList.contains("kanban-board");
         const activeTab = document.querySelector("#statusFilter .tab.active");
         var status;
-        if (activeTab && activeTab.dataset.value) {
+        if (isKanban) {
+          status = ALL_STATUSES.join(",");
+        } else if (activeTab && activeTab.dataset.value) {
           status = activeTab.dataset.value;
         } else {
           status = cfg.flow.join(",");
@@ -255,47 +303,75 @@
         const list = await TT.listOrders({ status: status, limit: 50 });
         const q = document.getElementById("queue");
         if (!list.length) {
-          var tabLabel = activeTab ? activeTab.textContent.trim() : "active";
-          var msg =
-            tabLabel === "All active"
-              ? "No active orders right now."
-              : "No " + tabLabel + " orders right now.";
-          q.innerHTML =
-            '<div class="empty-state" style="grid-column:1/-1;">' +
-            TTfmt.escape(msg) +
-            "</div>";
+          if (isKanban) {
+            ALL_STATUSES.forEach(function(status) {
+              var col = document.getElementById("col-" + status);
+              var count = document.getElementById("count-" + status);
+              if (!col) return;
+              count.textContent = 0;
+              col.innerHTML = "";
+            });
+          } else {
+            var tabLabel = activeTab ? activeTab.textContent.trim() : "active";
+            var msg =
+              tabLabel === "All active"
+                ? "No active orders right now."
+                : "No " + tabLabel + " orders right now.";
+            q.innerHTML =
+              '<div class="empty-state" style="grid-column:1/-1;">' +
+              TTfmt.escape(msg) +
+              "</div>";
+          }
           return;
         }
         const newIds = new Set(list.map((o) => o.id));
-        q.innerHTML = list
-          .map(function (o) {
+        if (isKanban) {
+          if (!document.getElementById("col-pending")) {
+            renderKanban();
+          }
+          queueStaggeredOnce = false;
+          const byStatus = {};
+          ALL_STATUSES.forEach(function(s) { byStatus[s] = []; });
+          list.forEach(function(o) {
+            const s = o.status;
+            (byStatus[s] || byStatus["pending"]).push(o);
+          });
+          ALL_STATUSES.forEach(function(status) {
+            const col = document.getElementById("col-" + status);
+            const count = document.getElementById("count-" + status);
+            if (!col) return;
+            count.textContent = byStatus[status].length;
+            col.innerHTML = byStatus[status].map(function(o) {
+              return kanbanCard(o, store, cfg);
+            }).join("");
+          });
+          if (typeof attachDragListeners === "function") attachDragListeners();
+        } else {
+          q.innerHTML = list.map(function(o) {
             return orderCard(o, store, cfg);
-          })
-          .join("");
-        if (!queueStaggeredOnce) {
-          requestAnimationFrame(() => {
-            q.querySelectorAll(".queue-card").forEach((el, i) => {
-              el.style.animationDelay = `${i * 0.05}s`;
-              el.classList.add("tt-stagger");
+          }).join("");
+          if (!queueStaggeredOnce) {
+            requestAnimationFrame(function() {
+              q.querySelectorAll(".queue-card").forEach(function(el, i) {
+                el.style.animationDelay = i * 0.05 + "s";
+                el.classList.add("tt-stagger");
+              });
+              queueStaggeredOnce = true;
             });
-            queueStaggeredOnce = true;
-          });
-        }
-        // Pulse new entries since last load
-        if (!highlight) {
-          list.forEach(function (o) {
-            if (!lastIds.has(o.id)) {
-              const el = q.querySelector('[data-id="' + o.id + '"]');
-              if (el) {
-                el.classList.add("pulse");
-                try {
-                  beep();
-                } catch (e) {}
+          }
+          if (!highlight) {
+            list.forEach(function(o) {
+              if (!lastIds.has(o.id)) {
+                const el = q.querySelector('[data-id="' + o.id + '"]');
+                if (el) {
+                  el.classList.add("pulse");
+                  try { beep(); } catch (e) {}
+                }
               }
-            }
-          });
+            });
+          }
+          lastIds = newIds;
         }
-        lastIds = newIds;
       }
 
       function orderCard(o, store, cfg) {
@@ -417,6 +493,156 @@
           o.stop();
           ctx.close();
         }, 150);
+      }
+
+      function renderKanban() {
+        const store = TTShell.store;
+        const cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+        const q = document.getElementById("queue");
+        q.className = "kanban-board";
+        q.innerHTML = ALL_STATUSES.map(function (status) {
+          return kanbanCol(status, store, cfg);
+        }).join("");
+        if (typeof attachDragListeners === "function") attachDragListeners();
+      }
+
+      function kanbanCol(status, store, cfg) {
+        const label = cfg.labels[status] || status;
+        const badge = '<span class="badge badge-' + status + '">' + TTfmt.escape(label) + "</span>";
+        return (
+          '<div class="kanban-col" data-status="' + status + '">' +
+          '<div class="kanban-col-header">' +
+          '<span class="kanban-col-title">' + badge + '</span>' +
+          '<span class="kanban-col-count" id="count-' + status + '">0</span>' +
+          '</div>' +
+          '<div class="kanban-col-body" id="col-' + status + '"></div>' +
+          '</div>'
+        );
+      }
+
+      function kanbanCard(o, store, cfg) {
+        const label = cfg.labels[o.status] || o.status;
+        return (
+          '<div class="kanban-card" data-id="' + o.id + '" draggable="true">' +
+          '<div class="queue-card-head">' +
+          '<div>' +
+          '<div class="queue-card-no">#' + o.order_no + '</div>' +
+          '<div class="queue-card-meta">' +
+          TTfmt.escape(o.customer_name || "Guest") +
+          orderTypeLabel(o.dine_option, store) +
+          " · " + (o.channel === "byod" ? "BYOD" : "Kiosk") +
+          '</div>' +
+          '<div class="queue-card-meta">' + TTfmt.date(o.created_at) + '</div>' +
+          '</div>' +
+          '<span class="badge badge-' + o.status + '">' +
+          TTfmt.escape(label) +
+          '</span>' +
+          '</div>' +
+          '<div class="queue-card-items">' +
+          (o.items || []).map(function (it) {
+            return (
+              '<div class="queue-card-item"><span class="q">' + it.quantity +
+              '×</span><span class="name">' + TTfmt.escape(it.name_snapshot) +
+              (it.variants_text ? '<span class="var">' + TTfmt.escape(it.variants_text) + '</span>' : '') +
+              '</span><span>' + TTfmt.money(it.line_total) + '</span></div>'
+            );
+          }).join("") +
+          '</div>' +
+          '<div class="queue-card-tot">' +
+          '<span>' + (o.payment_label || o.payment_kind || '').toUpperCase() +
+          (o.payment_ref ? " · " + TTfmt.escape(o.payment_ref) : '') + '</span>' +
+          '<span>' + TTfmt.money(o.total) + '</span>' +
+          '</div>' +
+          '</div>'
+        );
+      }
+
+      function attachDragListeners() {
+        document.querySelectorAll(".kanban-card").forEach(function(card) {
+          card.addEventListener("dragstart", onDragStart);
+          card.addEventListener("dragend", onDragEnd);
+          card.addEventListener("touchstart", onTouchStart, { passive: false });
+          card.addEventListener("touchmove", onTouchMove, { passive: false });
+          card.addEventListener("touchend", onTouchEnd);
+        });
+        document.querySelectorAll(".kanban-col").forEach(function(col) {
+          col.addEventListener("dragover", onDragOver);
+          col.addEventListener("dragleave", onDragLeave);
+          col.addEventListener("drop", onDrop);
+        });
+      }
+
+      let dragId = null;
+
+      function onDragStart(e) {
+        dragId = Number(e.currentTarget.dataset.id);
+        e.dataTransfer.effectAllowed = "move";
+        e.currentTarget.classList.add("dragging");
+      }
+      function onDragEnd(e) {
+        e.currentTarget.classList.remove("dragging");
+        document.querySelectorAll(".kanban-col").forEach(function(c) { c.classList.remove("drag-over"); });
+        dragId = null;
+      }
+      function onDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        e.currentTarget.classList.add("drag-over");
+      }
+      function onDragLeave(e) {
+        e.currentTarget.classList.remove("drag-over");
+      }
+      async function onDrop(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove("drag-over");
+        const newStatus = e.currentTarget.dataset.status;
+        if (!dragId || !newStatus) return;
+        const card = document.querySelector('.kanban-card[data-id="' + dragId + '"]');
+        if (card) card.classList.add("dragging");
+        try {
+          await TT.updateOrderStatus(dragId, newStatus);
+          const store = TTShell.store;
+          var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+          ttToast("Order moved to " + (cfg.labels[newStatus] || newStatus));
+          await load(true);
+        } catch (err) {
+          ttToast(err.message, "error");
+          const c = document.querySelector('.kanban-card[data-id="' + dragId + '"]');
+          if (c) c.classList.remove("dragging");
+        }
+        dragId = null;
+      }
+
+      function onTouchStart(e) {
+        dragId = Number(e.currentTarget.dataset.id);
+        e.currentTarget.classList.add("dragging");
+      }
+      function onTouchMove(e) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        document.querySelectorAll(".kanban-col").forEach(function(c) { c.classList.remove("drag-over"); });
+        if (el) {
+          const col = el.closest(".kanban-col");
+          if (col) col.classList.add("drag-over");
+        }
+      }
+      async function onTouchEnd(e) {
+        document.querySelectorAll(".kanban-col").forEach(function(c) { c.classList.remove("drag-over"); });
+        document.querySelectorAll(".kanban-card").forEach(function(c) { c.classList.remove("dragging"); });
+        const touch = e.changedTouches[0];
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        const col = el ? el.closest(".kanban-col") : null;
+        if (!col || !dragId) { dragId = null; return; }
+        const newStatus = col.dataset.status;
+        try {
+          await TT.updateOrderStatus(dragId, newStatus);
+          ttToast("Order moved");
+          await load(true);
+        } catch (err) {
+          ttToast(err.message, "error");
+        }
+        dragId = null;
       }
     </script>
   </body>

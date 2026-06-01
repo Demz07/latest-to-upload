@@ -18,6 +18,7 @@
   --tt-line-2:         #F0F0F0;
   --tt-bg:             #FAFAF7;
   --tt-card:           #FFFFFF;
+  --tt-surface-2:      #F0F0F0;
   --tt-success:        #16A34A;
   --tt-danger:         #DC2626;
   --tt-warning:        #F59E0B;
@@ -608,7 +609,7 @@ input:focus, select:focus, textarea:focus, .input:focus {
    MAIN CONTENT
    ===================== */
 
-.main { display: flex; flex-direction: column; min-width: 0; }
+.main { display: flex; flex-direction: column; min-width: 0; flex: 1; min-height: 0; }
 
 .topbar {
   height: var(--tt-header-h);
@@ -656,7 +657,7 @@ input:focus, select:focus, textarea:focus, .input:focus {
   font-size: 11px; font-weight: 700;
 }
 
-.content { padding: 28px; width: 100%; }
+.content { padding: 28px; width: 100%; display: flex; flex-direction: column; min-height: 0; flex: 1; }
 @media (max-width: 900px) { .content { padding: 18px; } }
 
 /* Section headers */
@@ -2604,3 +2605,60 @@ body.theme-brutalism { all: unset; }
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
+
+/* Kanban board */
+.kanban-board {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+}
+.kanban-board::-webkit-scrollbar { height: 6px; }
+.kanban-board::-webkit-scrollbar-track { background: var(--tt-line); border-radius: 3px; }
+.kanban-board::-webkit-scrollbar-thumb { background: var(--tt-ink-3); border-radius: 3px; }
+.kanban-col {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--tt-surface-2);
+  border-radius: var(--tt-radius);
+  padding: 12px;
+  height: 100%;
+  overflow: hidden;
+}
+.kanban-col.drag-over { background: color-mix(in srgb, var(--tt-surface-2) 80%, var(--tt-primary) 20%); }
+.kanban-col-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--tt-line); margin-bottom: 10px; flex-shrink: 0; }
+.kanban-col-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tt-ink-3); }
+.kanban-col-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; background: var(--tt-card); border: 1px solid var(--tt-line); border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--tt-ink-2); }
+.kanban-col-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.kanban-card {
+  background: var(--tt-card);
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: grab;
+}
+.kanban-card:active { cursor: grabbing; }
+.kanban-card.dragging { opacity: .5; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.kanban-card .queue-card-head { display: flex; justify-content: space-between; align-items: center; }
+.kanban-card .queue-card-no { font-size: 18px; font-weight: 800; color: var(--tt-primary); }
+.kanban-card .queue-card-meta { font-size: 11px; color: var(--tt-ink-3); }
+.kanban-card .queue-card-items { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; border-top: 1px dashed var(--tt-line); }
+.kanban-card .queue-card-item { display: flex; justify-content: space-between; font-size: 12px; }
+.kanban-card .queue-card-item .q { font-weight: 700; min-width: 18px; }
+.kanban-card .queue-card-item .name { flex: 1; padding: 0 6px; }
+.kanban-card .queue-card-item .var { color: var(--tt-ink-3); font-size: 10px; display: block; }
+.kanban-card .queue-card-tot { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; padding-top: 6px; border-top: 1px dashed var(--tt-line); }
+
+/* View toggle */
+.view-toggle { display: flex; gap: 4px; background: var(--tt-surface-2); border: 1px solid var(--tt-line); border-radius: 8px; padding: 3px; }
+.view-btn { padding: 6px 12px; border: none; background: transparent; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--tt-ink-3); cursor: pointer; transition: background .15s, color .15s; }
+.view-btn.active { background: var(--tt-card); color: var(--tt-ink-1); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+.queue-card-actions button { flex: 1; }
