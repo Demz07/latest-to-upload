@@ -138,7 +138,7 @@ function orderCard(o) {
     <div class="queue-card-head">
       <div>
         <div class="queue-card-no">#${o.order_no}</div>
-        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Guest')}${o.dine_option ? ' · ' + (o.dine_option === 'dine_in' ? 'Dine-in' : 'Take-out') : ''} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
+        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Guest')}${orderTypeLabel(o.dine_option, TTShell.store)} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
         <div class="queue-card-meta">${TTfmt.date(o.created_at)}</div>
       </div>
       <span class="badge badge-${o.status}">${o.status}</span>
@@ -157,6 +157,13 @@ function orderCard(o) {
   </div>`;
 }
 
+function orderTypeLabel(dine_option, store) {
+  if (!dine_option || !Number(store?.order_type_enabled)) return '';
+  var label = dine_option === 'dine_in'
+    ? (store.order_type_label_1 || 'Dine in')
+    : (store.order_type_label_2 || 'Take out');
+  return ' · ' + label;
+}
 function nextStatus(s) {
   return { pending: 'paid', paid: 'preparing', preparing: 'ready', ready: 'completed' }[s] || null;
 }

@@ -6,6 +6,7 @@
 - New entries go under >> LATEST << at top of SESSION LOG section
 - NEVER delete past entries — append only, preserve full history
 - Format: 1-2 bullets per entry, concise
+- **ALWAYS get current timestamp** using `powershell -Command "Get-Date -Format 'yyyy-MM-dd hh:mm tt'"` (yields e.g. `2026-06-01 09:58 AM`) and use it in a NEW `###` header. APPEND a new entry with new timestamp — never modify/merge existing entries or reuse old timestamps.
 - **CRITICAL: Full-stack changes required** — When modifying a feature, ALWAYS update ALL layers: backend (PHP/API/DB), frontend (HTML/JS/CSS), admin UI (branding/settings page), and kiosk UI. Never leave a feature half-done (backend-only). If the user/admin needs to configure it, there must be a UI for it in the admin panel. If the customer sees it, the kiosk must handle it.
 
 ## SYSTEM OVERVIEW
@@ -85,6 +86,10 @@
 
 ## SESSION LOG
 ### >> LATEST <<
-### 2026-06-01
+### 2026-06-01 09:58 AM
+- Planned: Configurable status flow + labels per business with business type templates (F&B, SPA, Retail, Service, Parcel) — auto-config on business creation, customizable later in Branding & Theme. Full-stack scope: DB status_flow JSON column, migrate.php, store API, branding UI, admin orders, kiosk tracking, receipt, dashboard, update_status.php validation.
+### 2026-06-01 09:31 AM
+- Fixed order type display: queue cards + receipt now respect order_type_enabled toggle and use store's configured labels (order_type_label_1/2) instead of hardcoded "Dine-in"/"Take-out". Hides on both when disabled.
+### 2026-06-01 02:00 AM
 - SMB generalization (full-stack): made dine_option optional/configurable per store with toggle UI in Branding & Theme admin page, renamed F&B labels to generic terms across all files, updated seed defaults (categories/taglines/receipt footer) for non-F&B businesses, added order_type_enabled + order_type_label columns to stores table via migrate.php, bumped SW to tt-v6 with generic manifest descriptions. CRITICAL RULE added: always update ALL layers (backend + frontend + admin UI + kiosk UI)
 - Initialized project session memory + full system overview

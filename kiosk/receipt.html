@@ -38,6 +38,7 @@
       <div class="k-receipt-meta-row"><span class="label">Payment</span><span class="value" id="rPay">—</span></div>
       <div class="k-receipt-meta-row"><span class="label">Status</span><span class="value" id="rStatus">—</span></div>
       <div class="k-receipt-meta-row" id="rCustRow" style="display:none;"><span class="label">Customer</span><span class="value" id="rCust">—</span></div>
+      <div class="k-receipt-meta-row" id="rOrderTypeRow" style="display:none;"><span class="label">Order type</span><span class="value" id="rOrderType">—</span></div>
     </div>
     <div class="k-receipt-foot" id="rFoot">—</div>
   </div>
@@ -106,6 +107,13 @@ let _store, _order;
   if (order.customer_name) {
     document.getElementById('rCust').textContent = order.customer_name;
     document.getElementById('rCustRow').style.display = '';
+  }
+  if (Number(store.order_type_enabled) && order.dine_option) {
+    var l = order.dine_option === 'dine_in'
+      ? (store.order_type_label_1 || 'Dine in')
+      : (store.order_type_label_2 || 'Take out');
+    document.getElementById('rOrderType').textContent = l;
+    document.getElementById('rOrderTypeRow').style.display = '';
   }
 
   document.getElementById('rFoot').textContent = store.receipt_footer || 'Thank you!';
@@ -293,6 +301,12 @@ async function downloadPNG() {
       ctx.fillText(String(v || '—'), W - pad, oy);
     }
 
+    if (Number(store.order_type_enabled) && order.dine_option) {
+      var dl = order.dine_option === 'dine_in'
+        ? (store.order_type_label_1 || 'Dine in')
+        : (store.order_type_label_2 || 'Take out');
+      metaRow('Order type', dl, y); y += 20;
+    }
     const payText = ((order.payment_label || order.payment_kind || '')).toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
     metaRow('Payment', payText, y); y += 20;
     metaRow('Status', (order.status || '').toUpperCase(), y); y += 20;
