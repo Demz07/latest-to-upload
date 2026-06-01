@@ -72,16 +72,41 @@
 const $ = (s) => document.querySelector(s);
 let pollTimer = null;
 let activeOrderNo = null;
+let _storeData = null;
 
-const STATUS_LABELS = {
-  pending:    { label: 'Awaiting payment', color: '#F59E0B', bg: '#FEF3C7', msg: 'Please complete payment to start preparation.' },
-  paid:       { label: 'Payment received', color: '#3B82F6', bg: '#DBEAFE', msg: 'Payment received. Your order will be processed shortly.' },
-  preparing:  { label: 'Preparing',        color: '#8B5CF6', bg: '#EDE9FE', msg: 'We are processing your order. Hang tight!' },
-  ready:      { label: 'Ready for pickup', color: '#16A34A', bg: '#DCFCE7', msg: 'Your order is ready!' },
-  completed:  { label: 'Completed',        color: '#1A1A1A', bg: '#F0F0F0', msg: 'Order completed. Thank you — come again!' },
-  cancelled:  { label: 'Cancelled',        color: '#DC2626', bg: '#FEE2E2', msg: 'This order was cancelled.' },
+const STATUS_COLORS = {
+  pending: { color: '#F59E0B', bg: '#FEF3C7' },
+  paid:    { color: '#3B82F6', bg: '#DBEAFE' },
+  preparing: { color: '#8B5CF6', bg: '#EDE9FE' },
+  ready:   { color: '#16A34A', bg: '#DCFCE7' },
+  completed: { color: '#1A1A1A', bg: '#F0F0F0' },
+  cancelled: { color: '#DC2626', bg: '#FEE2E2' },
 };
-const ORDER_OF_STEPS = ['pending','paid','preparing','ready','completed'];
+
+function parseStatusConfig(s) {
+  if (!s || typeof s === 'string') { try { s = JSON.parse(s || '{}'); } catch { s = {}; } }
+  return {
+    flow: s.flow || ['pending','paid','preparing','ready','completed'],
+    labels: s.labels || {},
+    msgs: s.msgs || {}
+  };
+}
+
+function statusMeta(status, store) {
+  var cfg = store.__sc || (store.__sc = parseStatusConfig(store.status_config));
+  var clr = STATUS_COLORS[status] || { color: '#888', bg: '#f0f0f0' };
+  var label = (cfg.labels && cfg.labels[status]) || status.charAt(0).toUpperCase() + status.slice(1);
+  var msg = (cfg.msgs && cfg.msgs[status]) || label;
+  return { label: label, color: clr.color, bg: clr.bg, msg: msg };
+}
+
+function renderProgressBar(store) {
+  var cfg = store.__sc || (store.__sc = parseStatusConfig(store.status_config));
+  var el = document.getElementById('progressBar');
+  el.innerHTML = cfg.flow.map(function(k) {
+    return '<div class="step" data-step="' + k + '"></div>';
+  }).join('');
+}
 
 (async function init() {
   await loadStore();
@@ -94,11 +119,13 @@ async function loadStore() {
   try {
     const slug = kioskSlug();
     const s = slug ? await TT.getStoreBySlug(slug) : await TT.getStore();
+    _storeData = s;
     kioskSetContext(s);
     applyStoreTheme(s);
     _faviconInit(s.logo_url);
     $('#storeName').textContent = s.store_name || s.platform_name || 'TapTapos';
     $('#menuBackLink').href = kioskLink('index.html');
+    renderProgressBar(s);
   } catch (e) {}
 }
 
@@ -130,12 +157,14 @@ async function autoLoadDeviceOrders() {
 }
 
 function renderRecentOrders(orders) {
+  var store = _storeData || {};
   $('#recentOrders').style.display = '';
-  $('#recentOrders').innerHTML = '<h3>Recent tickets on this device</h3>' + orders.map(o => `
-    <button type="button" class="k-ticket-chip ${o.order_no === activeOrderNo ? 'active' : ''}" onclick="start('${o.order_no}', {manual:false})">
-      <span>#${o.order_no}</span><small>${(o.status || '').toUpperCase()} · ₱${Number(o.total || 0).toFixed(2)}</small>
-    </button>
-  `).join('');
+  $('#recentOrders').innerHTML = '<h3>Recent tickets on this device</h3>' + orders.map(function(o) {
+    var m = statusMeta(o.status, store);
+    return '<button type="button" class="k-ticket-chip ' + (o.order_no === activeOrderNo ? 'active' : '') + '" onclick="start(\'' + o.order_no + '\', {manual:false})">'
+      + '<span>#' + o.order_no + '</span><small>' + TTfmt.escape(m.label.toUpperCase()) + ' · ₱' + Number(o.total || 0).toFixed(2) + '</small>'
+      + '</button>';
+  }).join('');
 }
 
 function showManualLookup() {
@@ -157,23 +186,27 @@ async function fetchOrder(orderNo) {
 }
 
 function render(o) {
+  var store = _storeData || {};
   activeOrderNo = o.order_no;
   $('#orderView').style.display = 'block';
   $('#orderNoDisplay').textContent = '#' + o.order_no;
-  const meta = STATUS_LABELS[o.status] || STATUS_LABELS.pending;
-  const badge = $('#statusBadge');
+  var meta = statusMeta(o.status, store);
+  var cfg = store.__sc || (store.__sc = parseStatusConfig(store.status_config));
+  var badge = $('#statusBadge');
   badge.textContent = meta.label;
   badge.style.background = meta.bg;
   badge.style.color = meta.color;
   $('#statusMessage').textContent = meta.msg;
   $('#statusMessage').style.background = meta.bg;
-  const idx = ORDER_OF_STEPS.indexOf(o.status);
-  document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('active', idx >= 0 && i <= idx));
-  $('#itemsList').innerHTML = (o.items || []).map(it => `
-    <div class="k-status-item"><span>${it.quantity}× ${TTfmt.escape(it.name_snapshot)}${it.variants_text ? ' · ' + TTfmt.escape(it.variants_text) : ''}</span><b>₱${parseFloat(it.line_total).toFixed(2)}</b></div>
-  `).join('');
+  var idx = cfg.flow.indexOf(o.status);
+  document.querySelectorAll('.step').forEach(function(el, i) {
+    el.classList.toggle('active', idx >= 0 && i <= idx);
+  });
+  $('#itemsList').innerHTML = (o.items || []).map(function(it) {
+    return '<div class="k-status-item"><span>' + it.quantity + '× ' + TTfmt.escape(it.name_snapshot) + (it.variants_text ? ' · ' + TTfmt.escape(it.variants_text) : '') + '</span><b>₱' + parseFloat(it.line_total).toFixed(2) + '</b></div>';
+  }).join('');
   $('#totalAmount').textContent = '₱' + parseFloat(o.total).toFixed(2);
-  if (['completed','cancelled'].includes(o.status)) stopPolling();
+  if (o.status === 'completed' || o.status === 'cancelled') stopPolling();
 }
 
 function start(orderNo, opts = {}) {

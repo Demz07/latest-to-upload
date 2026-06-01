@@ -86,6 +86,8 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 10:07 AM
+- Full-stack: Configurable status flow + labels with business type templates. Added status_config JSON column, 5 templates (F&B, SPA, Retail, Service, Parcel), template dropdown on create business, status flow UI in Branding & Theme (toggle steps + edit labels), dynamic tabs/badges/buttons in admin orders, dynamic progress bar + labels in kiosk tracking, custom labels in receipt and dashboard. Per-business, no interference.
 ### 2026-06-01 09:58 AM
 - Planned: Configurable status flow + labels per business with business type templates (F&B, SPA, Retail, Service, Parcel) — auto-config on business creation, customizable later in Branding & Theme. Full-stack scope: DB status_flow JSON column, migrate.php, store API, branding UI, admin orders, kiosk tracking, receipt, dashboard, update_status.php validation.
 ### 2026-06-01 09:31 AM

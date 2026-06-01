@@ -20,6 +20,20 @@
 }
 .img-delete-btn:hover { background:#fee2e2; border-color:#DC2626; }
 .img-delete-btn:active { background:#fecaca; }
+.sf-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #eee; }
+.sf-row:last-child { border-bottom:none; }
+.sf-toggle { position:relative; width:20px; }
+.sf-toggle input { opacity:0; width:0; height:0; }
+.sf-toggle label { position:absolute; top:50%; left:0; transform:translateY(-50%); width:36px; height:20px; background:#ddd; border-radius:10px; cursor:pointer; transition:background .2s; }
+.sf-toggle label::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; background:#fff; border-radius:50%; transition:transform .2s; }
+.sf-toggle input:checked + label { background:var(--tt-primary); }
+.sf-toggle input:checked + label::after { transform:translateX(16px); }
+.sf-toggle input:disabled + label { opacity:.5; cursor:not-allowed; }
+.sf-key { width:100px; font-size:12px; font-weight:600; color:#888; text-transform:uppercase; }
+.sf-label { flex:1; padding:6px 10px; border:1px solid #ddd; border-radius:6px; font-size:14px; max-width:200px; }
+.sf-label:focus { outline:none; border-color:var(--tt-primary); }
+.sf-locked { font-size:11px; color:#999; white-space:nowrap; }
+.sf-hint { font-size:11px; color:#bbb; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -76,6 +90,14 @@
         </section>
 
         <section class="card">
+          <header class="card-head"><div><h3>Status flow</h3><p class="card-sub">Configure which order statuses your business uses and what they're called. Affects admin queue, order tracking, and receipts.</p></div></header>
+          <div id="statusFlowConfig"></div>
+          <div style="margin-top:10px;padding:10px 14px;background:#f0fdf4;border-radius:8px;font-size:13px;color:#166534;">
+            Flow preview: <strong id="flowPreview">Pending → Paid → Preparing → Ready → Completed</strong>
+          </div>
+        </section>
+
+        <section class="card">
           <header class="card-head"><div><h3>Colors & typography</h3><p class="card-sub">Applies across admin, login, and customer screens.</p></div></header>
           <div class="row-3">
             <div class="field"><label>Primary</label><div class="color-row"><input type="color" id="theme_primary"><input id="theme_primary_hex"></div></div>
@@ -121,6 +143,95 @@
 let store = null;
 const $ = id => document.getElementById(id);
 
+/* Status flow default labels */
+const STATUS_FLOW_KEYS = ['pending','paid','preparing','ready','completed','cancelled'];
+const STATUS_FLOW_DEFAULTS = {
+  labels: { pending:'Pending', paid:'Paid', preparing:'Preparing', ready:'Ready', completed:'Completed', cancelled:'Cancelled' },
+  btn_labels: { paid:'Mark Paid', preparing:'Start Preparing', ready:'Mark Ready', completed:'Mark Completed' },
+  msgs: {
+    pending:'Please complete payment to start preparation.',
+    paid:'Payment received. Your order will be processed shortly.',
+    preparing:'We are processing your order. Hang tight!',
+    ready:'Your order is ready!',
+    completed:'Order completed. Thank you — come again!',
+    cancelled:'This order was cancelled.'
+  }
+};
+
+function parseStatusConfig(s) {
+  if (!s || typeof s === 'string') {
+    try { s = JSON.parse(s || '{}'); } catch { s = {}; }
+  }
+  var cfg = {
+    flow: s.flow || ['pending','paid','preparing','ready','completed'],
+    labels: {},
+    btn_labels: s.btn_labels || {},
+    msgs: s.msgs || {}
+  };
+  STATUS_FLOW_KEYS.forEach(function(k) { cfg.labels[k] = s.labels?.[k] || STATUS_FLOW_DEFAULTS.labels[k] || k; });
+  STATUS_FLOW_KEYS.forEach(function(k) { cfg.btn_labels[k] = cfg.btn_labels[k] || STATUS_FLOW_DEFAULTS.btn_labels[k] || 'Mark ' + cfg.labels[k]; });
+  STATUS_FLOW_KEYS.forEach(function(k) { cfg.msgs[k] = cfg.msgs[k] || STATUS_FLOW_DEFAULTS.msgs[k] || cfg.labels[k]; });
+  return cfg;
+}
+
+function renderStatusFlow(cfg) {
+  var html = '';
+  var always = { pending:1, paid:1, completed:1, cancelled:1 };
+  STATUS_FLOW_KEYS.forEach(function(k) {
+    var inFlow = cfg.flow.indexOf(k) !== -1;
+    var label = cfg.labels[k] || STATUS_FLOW_DEFAULTS.labels[k] || k;
+    var locked = always[k] ? 'locked' : '';
+    var checked = inFlow ? 'checked' : '';
+    var disabled = always[k] ? 'disabled' : '';
+    html += '<div class="sf-row" data-key="' + k + '">'
+      + '<span class="sf-toggle">'
+      + '<input type="checkbox" id="sf_ck_' + k + '" ' + checked + ' ' + disabled + '>'
+      + '<label for="sf_ck_' + k + '"></label></span>'
+      + '<span class="sf-key">' + k + '</span>'
+      + '<input class="sf-label" id="sf_label_' + k + '" value="' + label + '" maxlength="60">'
+      + '<input type="hidden" id="sf_msg_' + k + '" value="' + (cfg.msgs[k] || STATUS_FLOW_DEFAULTS.msgs[k] || label) + '">'
+      + '<input type="hidden" id="sf_btn_' + k + '" value="' + (cfg.btn_labels[k] || STATUS_FLOW_DEFAULTS.btn_labels[k] || 'Mark ' + label) + '">'
+      + (locked ? '<span class="sf-locked">always active</span>' : '<span class="sf-hint">toggle</span>')
+      + '</div>';
+  });
+  document.getElementById('statusFlowConfig').innerHTML = html;
+  updateFlowPreview();
+}
+
+function collectStatusConfig() {
+  var flow = [];
+  var labels = {};
+  STATUS_FLOW_KEYS.forEach(function(k) {
+    var ck = document.getElementById('sf_ck_' + k);
+    if (ck.checked) flow.push(k);
+    labels[k] = document.getElementById('sf_label_' + k).value.trim() || STATUS_FLOW_DEFAULTS.labels[k] || k;
+  });
+  var btn_labels = {};
+  var msgs = {};
+  STATUS_FLOW_KEYS.forEach(function(k) {
+    btn_labels[k] = document.getElementById('sf_btn_' + k).value || 'Mark ' + labels[k];
+    msgs[k] = document.getElementById('sf_msg_' + k).value || labels[k];
+  });
+  return JSON.stringify({ flow: flow, labels: labels, btn_labels: btn_labels, msgs: msgs });
+}
+
+function updateFlowPreview() {
+  var flow = [];
+  STATUS_FLOW_KEYS.forEach(function(k) {
+    var ck = document.getElementById('sf_ck_' + k);
+    if (ck && ck.checked) {
+      var lbl = document.getElementById('sf_label_' + k).value.trim() || STATUS_FLOW_DEFAULTS.labels[k] || k;
+      flow.push(lbl);
+    }
+  });
+  document.getElementById('flowPreview').textContent = flow.join(' → ') || 'No steps selected';
+}
+
+(function init(){
+  var cfgEl = document.getElementById('statusFlowConfig');
+  if (cfgEl) cfgEl.addEventListener('input', updateFlowPreview);
+})();
+
 (async function init(){
   await TTShell.init('branding.html');
   store = TTShell.store;
@@ -147,6 +258,9 @@ function fillForm(s){
   document.getElementById('removePlatformLogo').style.display = s.platform_logo_url ? '' : 'none';
   document.getElementById('removeStoreLogo').style.display = s.logo_url ? '' : 'none';
   document.getElementById('removeLoadingLogo').style.display = s.loading_logo_url ? '' : 'none';
+  /* Status flow */
+  var sc = parseStatusConfig(s.status_config);
+  renderStatusFlow(sc);
 }
 
 function wireInputs(){
@@ -203,7 +317,8 @@ async function saveBranding(e){
       theme_primary: $('theme_primary').value, theme_accent: $('theme_accent').value, theme_bg: $('theme_bg').value, theme_style: $('theme_style').value, btn_hover_color: $('btn_hover_color').value, btn_glow: $('btn_glow').checked ? 1 : 0, btn_glow_color: $('btn_glow_color').value, font_family: $('font_family').value, font_size_base: Number($('font_size_base').value),
       kiosk_url: $('kiosk_url').value.trim(), loading_text: $('loading_text').value.trim(), loading_subtext: $('loading_subtext').value.trim(), loading_logo_url, loading_bg_color: $('loading_bg_color').value, loading_accent_color: $('loading_accent_color').value,
       currency: $('currency').value.trim() || '₱', vat_enabled: $('vat_enabled').checked ? 1 : 0, vat_rate: Number($('vat_rate').value || 0),
-      order_type_enabled: $('order_type_enabled').checked ? 1 : 0, order_type_label_1: $('order_type_label_1').value.trim(), order_type_label_2: $('order_type_label_2').value.trim()
+      order_type_enabled: $('order_type_enabled').checked ? 1 : 0, order_type_label_1: $('order_type_label_1').value.trim(), order_type_label_2: $('order_type_label_2').value.trim(),
+      status_config: collectStatusConfig()
     };
     const saved = await TT.updateStore(payload);
     store = saved; TTShell.store = saved; TTShell.applyTheme(saved); TTShell.renderShell('branding.html'); TTShell.bindShellEvents(); fillForm(saved); updatePreview();

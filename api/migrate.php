@@ -100,4 +100,30 @@ try {
     $ran[] = 'Note: dine_option alter skipped - ' . $e->getMessage();
 }
 
+// status_config — configurable status flow and labels per business type
+try {
+    $cols = $db->query("SHOW COLUMNS FROM stores")->fetchAll(PDO::FETCH_COLUMN, 0);
+    if (!in_array('status_config', $cols, true)) {
+        $def = json_encode([
+            'flow' => ['pending','paid','preparing','ready','completed'],
+            'labels' => ['pending'=>'Pending','paid'=>'Paid','preparing'=>'Preparing','ready'=>'Ready','completed'=>'Completed','cancelled'=>'Cancelled'],
+            'btn_labels' => ['paid'=>'Mark Paid','preparing'=>'Start Preparing','ready'=>'Mark Ready','completed'=>'Mark Completed'],
+            'msgs' => [
+                'pending'=>'Please complete payment to start preparation.',
+                'paid'=>'Payment received. Your order will be processed shortly.',
+                'preparing'=>'We are processing your order. Hang tight!',
+                'ready'=>'Your order is ready!',
+                'completed'=>'Order completed. Thank you — come again!',
+                'cancelled'=>'This order was cancelled.'
+            ]
+        ]);
+        $db->exec("ALTER TABLE stores ADD COLUMN `status_config` TEXT NOT NULL DEFAULT ('$def') AFTER `order_type_label_2`");
+        $ran[] = 'Added status_config column to stores';
+    } else {
+        $ran[] = 'Skipped: status_config already exists in stores';
+    }
+} catch (Throwable $e) {
+    $ran[] = 'Note: status_config column check skipped - ' . $e->getMessage();
+}
+
 tt_ok(['message' => 'Migration complete.', 'actions' => $ran]);

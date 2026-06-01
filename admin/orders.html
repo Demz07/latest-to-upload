@@ -44,14 +44,7 @@
     </header>
     <main class="content">
       <div class="toolbar">
-        <div class="filter-tabs" id="statusFilter">
-          <button class="tab" data-value="">All active</button>
-          <button class="tab active" data-value="pending">Pending</button>
-          <button class="tab" data-value="paid">Paid</button>
-          <button class="tab" data-value="preparing">Preparing</button>
-          <button class="tab" data-value="ready">Ready</button>
-          <button class="tab" data-value="completed">Completed</button>
-        </div>
+        <div class="filter-tabs" id="statusFilter"></div>
         <div class="toolbar-spacer"></div>
         <button class="btn-secondary" id="refreshBtn">↻ Refresh</button>
       </div>
@@ -77,8 +70,50 @@
 <script>
 let lastIds = new Set();
 
+/* Status config helpers */
+function parseStatusConfig(s) {
+  if (!s || typeof s === 'string') { try { s = JSON.parse(s || '{}'); } catch { s = {}; } }
+  var flow = s.flow || ['pending','paid','preparing','ready','completed'];
+  var labels = {};
+  var btn_labels = s.btn_labels || {};
+  ['pending','paid','preparing','ready','completed','cancelled'].forEach(function(k) {
+    labels[k] = (s.labels && s.labels[k]) || k.charAt(0).toUpperCase() + k.slice(1);
+    btn_labels[k] = btn_labels[k] || 'Mark ' + labels[k];
+  });
+  return { flow: flow, labels: labels, btn_labels: btn_labels };
+}
+
+function statusLabel(status, store) {
+  var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+  return cfg.labels[status] || status;
+}
+
+function statusBtnLabel(status, store) {
+  var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+  return cfg.btn_labels[status] || 'Mark ' + (cfg.labels[status] || status);
+}
+
+function nextStatus(s, store) {
+  var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+  var idx = cfg.flow.indexOf(s);
+  if (idx === -1 || idx >= cfg.flow.length - 1) return null;
+  return cfg.flow[idx + 1];
+}
+
+function renderStatusTabs(store) {
+  var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
+  var el = document.getElementById('statusFilter');
+  var html = '<button class="tab" data-value="">All active</button>';
+  cfg.flow.forEach(function(k, i) {
+    var active = i === 0 ? ' active' : '';
+    html += '<button class="tab' + active + '" data-value="' + k + '">' + TTfmt.escape(cfg.labels[k] || k) + '</button>';
+  });
+  el.innerHTML = html;
+}
+
 (async () => {
   await TTShell.init('orders.html');
+  renderStatusTabs(TTShell.store);
   document.getElementById('statusFilter').addEventListener('click', e => {
     const tab = e.target.closest('.tab');
     if (!tab) return;
@@ -110,21 +145,28 @@ function ttConfirm(msg, type = 'danger') {
 }
 
 async function load(highlight) {
+  var store = TTShell.store;
+  var cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
   const activeTab = document.querySelector('#statusFilter .tab.active');
-  const status = activeTab ? activeTab.dataset.value : 'pending,paid,preparing,ready';
-  const list = await TT.listOrders({ status, limit: 50 });
+  var status;
+  if (activeTab && activeTab.dataset.value) {
+    status = activeTab.dataset.value;
+  } else {
+    status = cfg.flow.join(',');
+  }
+  const list = await TT.listOrders({ status: status, limit: 50 });
   const q = document.getElementById('queue');
   if (!list.length) {
-    q.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No active orders right now. Time to make some galing 🍳</div>';
+    q.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No active orders right now.</div>';
     return;
   }
   const newIds = new Set(list.map(o => o.id));
-  q.innerHTML = list.map(o => orderCard(o)).join('');
+  q.innerHTML = list.map(function(o) { return orderCard(o, store, cfg); }).join('');
   // Pulse new entries since last load
   if (!highlight) {
-    list.forEach(o => {
+    list.forEach(function(o) {
       if (!lastIds.has(o.id)) {
-        const el = q.querySelector(`[data-id="${o.id}"]`);
+        const el = q.querySelector('[data-id="' + o.id + '"]');
         if (el) { el.classList.add('pulse'); try { beep(); } catch (e) {} }
       }
     });
@@ -132,29 +174,32 @@ async function load(highlight) {
   lastIds = newIds;
 }
 
-function orderCard(o) {
-  const next = nextStatus(o.status);
-  return `<div class="queue-card" data-id="${o.id}">
-    <div class="queue-card-head">
-      <div>
-        <div class="queue-card-no">#${o.order_no}</div>
-        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Guest')}${orderTypeLabel(o.dine_option, TTShell.store)} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
-        <div class="queue-card-meta">${TTfmt.date(o.created_at)}</div>
-      </div>
-      <span class="badge badge-${o.status}">${o.status}</span>
-    </div>
-    <div class="queue-card-items">
-      ${o.items.map(it => `<div class="queue-card-item"><span class="q">${it.quantity}×</span><span class="name">${TTfmt.escape(it.name_snapshot)}${it.variants_text ? `<span class="var">${TTfmt.escape(it.variants_text)}</span>` : ''}</span><span>${TTfmt.money(it.line_total)}</span></div>`).join('')}
-    </div>
-    <div class="queue-card-tot">
-      <span>${(o.payment_label || o.payment_kind || '').toUpperCase()}${o.payment_ref ? ' · ' + TTfmt.escape(o.payment_ref) : ''}</span>
-      <span>${TTfmt.money(o.total)}</span>
-    </div>
-    <div class="queue-card-actions">
-      ${next ? `<button class="btn-primary" onclick="advance(${o.id}, '${next}')">${labelFor(next)}</button>` : ''}
-      ${o.status !== 'completed' && o.status !== 'cancelled' ? `<button class="btn-secondary" onclick="cancelOrder(${o.id})">Cancel</button>` : ''}
-    </div>
-  </div>`;
+function orderCard(o, store, cfg) {
+  const next = nextStatus(o.status, store);
+  var label = cfg.labels[o.status] || o.status;
+  return '<div class="queue-card" data-id="' + o.id + '">'
+    + '<div class="queue-card-head">'
+    + '<div>'
+    + '<div class="queue-card-no">#' + o.order_no + '</div>'
+    + '<div class="queue-card-meta">' + TTfmt.escape(o.customer_name || 'Guest') + orderTypeLabel(o.dine_option, store) + ' · ' + (o.channel === 'byod' ? 'BYOD' : 'Kiosk') + '</div>'
+    + '<div class="queue-card-meta">' + TTfmt.date(o.created_at) + '</div>'
+    + '</div>'
+    + '<span class="badge badge-' + o.status + '">' + TTfmt.escape(label) + '</span>'
+    + '</div>'
+    + '<div class="queue-card-items">'
+    + (o.items || []).map(function(it) {
+        return '<div class="queue-card-item"><span class="q">' + it.quantity + '×</span><span class="name">' + TTfmt.escape(it.name_snapshot) + (it.variants_text ? '<span class="var">' + TTfmt.escape(it.variants_text) + '</span>' : '') + '</span><span>' + TTfmt.money(it.line_total) + '</span></div>';
+      }).join('')
+    + '</div>'
+    + '<div class="queue-card-tot">'
+    + '<span>' + (o.payment_label || o.payment_kind || '').toUpperCase() + (o.payment_ref ? ' · ' + TTfmt.escape(o.payment_ref) : '') + '</span>'
+    + '<span>' + TTfmt.money(o.total) + '</span>'
+    + '</div>'
+    + '<div class="queue-card-actions">'
+    + (next ? '<button class="btn-primary" onclick="advance(' + o.id + ', \'' + next + '\')">' + TTfmt.escape(statusBtnLabel(next, store)) + '</button>' : '')
+    + (o.status !== 'completed' && o.status !== 'cancelled' ? '<button class="btn-secondary" onclick="cancelOrder(' + o.id + ')">Cancel</button>' : '')
+    + '</div>'
+    + '</div>';
 }
 
 function orderTypeLabel(dine_option, store) {
@@ -163,12 +208,6 @@ function orderTypeLabel(dine_option, store) {
     ? (store.order_type_label_1 || 'Dine in')
     : (store.order_type_label_2 || 'Take out');
   return ' · ' + label;
-}
-function nextStatus(s) {
-  return { pending: 'paid', paid: 'preparing', preparing: 'ready', ready: 'completed' }[s] || null;
-}
-function labelFor(s) {
-  return { paid: 'Mark Paid', preparing: 'Start Preparing', ready: 'Mark Ready', completed: 'Mark Completed' }[s] || s;
 }
 
 async function advance(id, status) {
@@ -186,7 +225,7 @@ function beep() {
   const o = ctx.createOscillator(); const g = ctx.createGain();
   o.connect(g); g.connect(ctx.destination);
   o.frequency.value = 880; g.gain.value = 0.1;
-  o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 150);
+  o.start(); setTimeout(function() { o.stop(); ctx.close(); }, 150);
 }
 </script>
 

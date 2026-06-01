@@ -120,6 +120,14 @@
 <script src="../assets/js/api.js?v=1780273177"></script>
 <script src="../assets/js/shell.js?v=1780273177"></script>
 <script>
+function statusLabel(status) {
+  var sc = TTShell.store && TTShell.store.status_config;
+  if (!sc) return status;
+  try {
+    if (typeof sc === 'string') sc = JSON.parse(sc);
+    return (sc.labels && sc.labels[status]) || status;
+  } catch { return status; }
+}
 (async () => {
   await TTShell.init('dashboard.html');
 
@@ -202,17 +210,18 @@
   const recent = await TT.listOrders({ limit: 5 }).catch(() => []);
   const re = document.getElementById('recentOrders');
   if (!recent.length) re.innerHTML = '<div class="empty-state">No orders yet. Share your kiosk QR to start receiving orders.</div>';
-  else re.innerHTML = recent.map(o => `
-    <div class="order-mini">
-      <div class="order-mini-no">#${o.order_no}</div>
-      <div class="order-mini-meta">
-        <div class="order-mini-name">${TTfmt.escape(o.customer_name || 'Guest')}</div>
-        <div class="order-mini-time">${TTfmt.date(o.created_at)}</div>
-      </div>
-      <div class="order-mini-amt">${TTfmt.money(o.total)}</div>
-      <span class="badge badge-${o.status}">${o.status}</span>
-    </div>
-  `).join('');
+  else re.innerHTML = recent.map(function(o) {
+    var lbl = statusLabel(o.status);
+    return '<div class="order-mini">'
+      + '<div class="order-mini-no">#' + o.order_no + '</div>'
+      + '<div class="order-mini-meta">'
+      + '<div class="order-mini-name">' + TTfmt.escape(o.customer_name || 'Guest') + '</div>'
+      + '<div class="order-mini-time">' + TTfmt.date(o.created_at) + '</div>'
+      + '</div>'
+      + '<div class="order-mini-amt">' + TTfmt.money(o.total) + '</div>'
+      + '<span class="badge badge-' + o.status + '">' + TTfmt.escape(lbl) + '</span>'
+      + '</div>';
+  }).join('');
 })();
 </script>
 

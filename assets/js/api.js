@@ -30,7 +30,7 @@ const TT = {
   me() { return this.request('auth/me.php'); },
   listBusinesses() { return this.request('businesses/list.php'); },
   selectBusiness(store_id) { return this.request('businesses/select.php', { method: 'POST', body: { store_id } }); },
-  createBusiness(business_name) { return this.request('businesses/create.php', { method: 'POST', body: { business_name } }); },
+  createBusiness(business_name, template) { return this.request('businesses/create.php', { method: 'POST', body: { business_name, template: template || 'fnb' } }); },
   deleteBusiness(store_id) { return this.request('businesses/delete.php', { method: 'POST', body: { store_id } }); },
   changePassword(current_password, new_password) { return this.request('auth/change_password.php', { method: 'POST', body: { current_password, new_password } }); },
   forgotPassword(email) { return this.request('auth/forgot-password.php', { method: 'POST', body: { email } }); },

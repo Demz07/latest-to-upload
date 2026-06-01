@@ -49,6 +49,7 @@ $fields = [
     'order_type_enabled'   => fn($v) => (int)!!$v,
     'order_type_label_1'   => fn($v) => tt_str($v, 60),
     'order_type_label_2'   => fn($v) => tt_str($v, 60),
+    'status_config'        => fn($v) => is_string($v) ? $v : json_encode($v),
 ];
 
 $set = [];

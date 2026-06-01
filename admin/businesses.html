@@ -29,8 +29,15 @@
     <section class="card business-create-card">
       <h3>Create new business</h3>
       <p class="card-sub">This creates a new store with its own branding, products, orders, payments, kiosk, and reports.</p>
-      <form id="bizForm" class="row-2" style="margin-top:14px;align-items:end;">
+      <form id="bizForm" class="row-3" style="margin-top:14px;align-items:end;">
         <div class="field"><label>Business name</label><input id="bizName" placeholder="e.g. Luna Milk Tea" required /></div>
+        <div class="field"><label>Business type</label><select id="bizTemplate">
+          <option value="fnb">F&B Restaurant / Cafe</option>
+          <option value="spa">SPA / Salon</option>
+          <option value="retail">Retail / Store</option>
+          <option value="service">Service / Repair</option>
+          <option value="parcel">Parcel / Delivery</option>
+        </select></div>
         <button class="btn-primary" type="submit">Create business</button>
       </form>
       <p id="bizStatus" class="auth-error"></p>
@@ -143,8 +150,12 @@
     e.preventDefault();
     const status = document.getElementById('bizStatus');
     status.classList.remove('show'); status.textContent = '';
-    try { await TT.createBusiness(document.getElementById('bizName').value.trim()); location.href = 'dashboard.html'; }
-    catch (err) { status.textContent = err.message || 'Could not create business.'; status.classList.add('show'); }
+    try {
+      const name = document.getElementById('bizName').value.trim();
+      const tpl = document.getElementById('bizTemplate').value;
+      await TT.createBusiness(name, tpl);
+      location.href = 'dashboard.html';
+    } catch (err) { status.textContent = err.message || 'Could not create business.'; status.classList.add('show'); }
   };
 
   document.getElementById('logoutBtn').onclick = () => {

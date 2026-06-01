@@ -102,7 +102,7 @@ let _store, _order;
   document.getElementById('rTot').textContent = TTfmt.money(order.total, '₱');
   if (Number(order.vat) === 0) document.getElementById('rVatLine').style.display = 'none';
   document.getElementById('rPay').textContent = (order.payment_label || order.payment_kind || '').toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
-  document.getElementById('rStatus').textContent = order.status.toUpperCase();
+  document.getElementById('rStatus').textContent = statusLabel(order.status, store);
 
   if (order.customer_name) {
     document.getElementById('rCust').textContent = order.customer_name;
@@ -309,7 +309,7 @@ async function downloadPNG() {
     }
     const payText = ((order.payment_label || order.payment_kind || '')).toUpperCase() + (order.payment_ref ? ' · ' + order.payment_ref : '');
     metaRow('Payment', payText, y); y += 20;
-    metaRow('Status', (order.status || '').toUpperCase(), y); y += 20;
+    metaRow('Status', statusLabel(order.status, store), y); y += 20;
     if (order.customer_name) { metaRow('Customer', order.customer_name, y); y += 20; }
 
     line(y, '#ccc', true);
@@ -338,6 +338,14 @@ async function downloadPNG() {
   btn.disabled = false; btn.textContent = '\u2B07 Save image';
 }
 
+function statusLabel(status, store) {
+  if (!store || !store.status_config) return (status || '').toUpperCase();
+  var sc;
+  try { sc = typeof store.status_config === 'string' ? JSON.parse(store.status_config) : store.status_config; } catch { return (status || '').toUpperCase(); }
+  var labels = sc.labels || {};
+  var s = labels[status] || status;
+  return s.toUpperCase ? s.toUpperCase() : s;
+}
 function applyStoreTheme(s) {
   if (s.theme_primary) document.documentElement.style.setProperty('--k-primary', s.theme_primary);
   if (s.theme_accent) document.documentElement.style.setProperty('--k-accent', s.theme_accent);
