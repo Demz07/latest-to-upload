@@ -2228,9 +2228,8 @@ body.theme-brutalism { all: unset; }
 }
 .business-delete-btn {
   position: absolute;
-  top: 50%;
+  top: 8px;
   right: 8px;
-  transform: translateY(-50%);
   width: 28px;
   height: 28px;
   display: flex;
@@ -2247,6 +2246,10 @@ body.theme-brutalism { all: unset; }
 }
 .business-card:hover .business-delete-btn {
   opacity: 1;
+}
+.business-grid.list-view .business-delete-btn {
+  top: 50%;
+  transform: translateY(-50%);
 }
 .business-delete-btn:hover {
   color: var(--tt-danger);

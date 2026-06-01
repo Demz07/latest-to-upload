@@ -20,9 +20,9 @@
 }
 .img-delete-btn:hover { background:#fee2e2; border-color:#DC2626; }
 .img-delete-btn:active { background:#fecaca; }
-.sf-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #eee; }
+.sf-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid #eee; }
 .sf-row:last-child { border-bottom:none; }
-.sf-toggle { position:relative; width:20px; }
+.sf-toggle { position:relative; width:40px; }
 .sf-toggle input { opacity:0; width:0; height:0; }
 .sf-toggle label { position:absolute; top:50%; left:0; transform:translateY(-50%); width:36px; height:20px; background:#ddd; border-radius:10px; cursor:pointer; transition:background .2s; }
 .sf-toggle label::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; background:#fff; border-radius:50%; transition:transform .2s; }
@@ -176,22 +176,19 @@ function parseStatusConfig(s) {
 
 function renderStatusFlow(cfg) {
   var html = '';
-  var always = { pending:1, paid:1, completed:1, cancelled:1 };
   STATUS_FLOW_KEYS.forEach(function(k) {
     var inFlow = cfg.flow.indexOf(k) !== -1;
     var label = cfg.labels[k] || STATUS_FLOW_DEFAULTS.labels[k] || k;
-    var locked = always[k] ? 'locked' : '';
     var checked = inFlow ? 'checked' : '';
-    var disabled = always[k] ? 'disabled' : '';
     html += '<div class="sf-row" data-key="' + k + '">'
       + '<span class="sf-toggle">'
-      + '<input type="checkbox" id="sf_ck_' + k + '" ' + checked + ' ' + disabled + '>'
+      + '<input type="checkbox" id="sf_ck_' + k + '" ' + checked + '>'
       + '<label for="sf_ck_' + k + '"></label></span>'
       + '<span class="sf-key">' + k + '</span>'
       + '<input class="sf-label" id="sf_label_' + k + '" value="' + label + '" maxlength="60">'
       + '<input type="hidden" id="sf_msg_' + k + '" value="' + (cfg.msgs[k] || STATUS_FLOW_DEFAULTS.msgs[k] || label) + '">'
       + '<input type="hidden" id="sf_btn_' + k + '" value="' + (cfg.btn_labels[k] || STATUS_FLOW_DEFAULTS.btn_labels[k] || 'Mark ' + label) + '">'
-      + (locked ? '<span class="sf-locked">always active</span>' : '<span class="sf-hint">toggle</span>')
+      + '<span class="sf-hint">toggle</span>'
       + '</div>';
   });
   document.getElementById('statusFlowConfig').innerHTML = html;

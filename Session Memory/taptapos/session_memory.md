@@ -86,6 +86,10 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 10:59 AM
+- Fixed #bizForm button alignment — wrapped `.btn-primary` in `<div class="field"><label>&nbsp;</label></div>` so button height matches inputs/selects vertically. File: `admin/businesses.html`. Synced to mirror.
+### 2026-06-01 10:40 AM (2nd update)
+- Fixed trash icon position: grid view = top-right corner, list view = vertically centered (split CSS rules). Dynamic empty state in orders page — shows active tab label (e.g. "No Preparing orders right now."). Status flow: all 6 statuses now toggleable (removed `always` lock). Fixed `.sf-toggle` width (20px→40px) and `.sf-row` gap (10px→12px) to prevent overlapping. Files: `assets/css/style.css`, `admin/orders.html`, `admin/branding.html`. Synced to mirror.
 ### 2026-06-01 10:53 AM
 - Businesses list enhancements: centered `.business-delete-btn` vertically (top:50%+translateY); changed grid to `auto-fill` for equal card widths; added list/grid view toggle with localStorage persistence; fixed `.business-card span` CSS conflict (renamed to `.biz-name`); added `.row-3` base definition; mobile fixes — hover:none rule for delete button visibility on touch, page head stacks on small screens. Files: `admin/businesses.html`, `assets/css/style.css`. Synced to mirror.
 ### 2026-06-01 10:40 AM

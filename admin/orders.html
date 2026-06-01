@@ -157,7 +157,9 @@ async function load(highlight) {
   const list = await TT.listOrders({ status: status, limit: 50 });
   const q = document.getElementById('queue');
   if (!list.length) {
-    q.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No active orders right now.</div>';
+    var tabLabel = activeTab ? activeTab.textContent.trim() : 'active';
+    var msg = tabLabel === 'All active' ? 'No active orders right now.' : 'No ' + tabLabel + ' orders right now.';
+    q.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' + TTfmt.escape(msg) + '</div>';
     return;
   }
   const newIds = new Set(list.map(o => o.id));

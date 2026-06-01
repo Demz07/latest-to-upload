@@ -86,8 +86,11 @@ No build system or test framework is set up. The project is pure PHP + vanilla J
 
 ### What was done recently
 
+- Status flow: all 6 statuses now toggleable (removed `always` lock). Fixed `.sf-toggle` width and `.sf-row` gap to prevent overlapping UI. Files: `admin/branding.html`
+- Dynamic empty state in orders page — shows active tab label (e.g. "No Preparing orders right now.") instead of hardcoded text. Files: `admin/orders.html`
+- Fixed trash icon position: grid view = top-right corner, list view = vertically centered. Split CSS for `.business-delete-btn`. Files: `assets/css/style.css`
 - Added splash screen (full-page overlay with logo + spinner) showing on login, register, business select, and business create — uses `icon-512x512.png` with pop-in animation. Files: `index.html`, `admin/businesses.html`, `assets/css/style.css`
-- Moved `.business-delete-btn` inside `.business-card`, vertically centered (`top:50%; transform:translateY(-50%)`), hovers on `.business-card:hover`. Touch devices always show delete button via `@media (hover:none)`
+- Moved `.business-delete-btn` inside `.business-card`, positioned at top-right on hover. Touch devices always show delete button via `@media (hover:none)`
 - Changed business list grid from `auto-fit` to `auto-fill` for equal card widths
 - Added list/grid view toggle on business page with localStorage persistence. Grid = multi-column, List = single column horizontal layout
 - Fixed `.business-card span` CSS conflict — renamed to `.biz-name` so delete button span isn't affected
