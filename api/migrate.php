@@ -65,4 +65,39 @@ try {
     $ran[] = 'Note: push_subscriptions table skipped - ' . $e->getMessage();
 }
 
+// order_type_enabled — configurable order type labels for non-F&B stores
+try {
+    $cols = $db->query("SHOW COLUMNS FROM stores")->fetchAll(PDO::FETCH_COLUMN, 0);
+    if (!in_array('order_type_enabled', $cols, true)) {
+        $db->exec("ALTER TABLE stores ADD COLUMN `order_type_enabled` tinyint(1) NOT NULL DEFAULT 0 AFTER `is_open`");
+        $ran[] = 'Added order_type_enabled column to stores';
+    } else {
+        $ran[] = 'Skipped: order_type_enabled already exists in stores';
+    }
+    if (!in_array('order_type_label_1', $cols, true)) {
+        $db->exec("ALTER TABLE stores ADD COLUMN `order_type_label_1` varchar(60) NOT NULL DEFAULT 'Dine in' AFTER `order_type_enabled`");
+        $ran[] = 'Added order_type_label_1 column to stores';
+    }
+    if (!in_array('order_type_label_2', $cols, true)) {
+        $db->exec("ALTER TABLE stores ADD COLUMN `order_type_label_2` varchar(60) NOT NULL DEFAULT 'Take out' AFTER `order_type_label_1`");
+        $ran[] = 'Added order_type_label_2 column to stores';
+    }
+} catch (Throwable $e) {
+    $ran[] = 'Note: order_type columns check skipped - ' . $e->getMessage();
+}
+
+// Make dine_option nullable for non-F&B stores
+try {
+    $cols = $db->query("SHOW COLUMNS FROM orders")->fetchAll(PDO::FETCH_COLUMN, 0);
+    $colInfo = $db->query("SHOW COLUMNS FROM orders LIKE 'dine_option'")->fetch();
+    if ($colInfo && strtoupper($colInfo['Null'] ?? 'NO') === 'NO') {
+        $db->exec("ALTER TABLE orders MODIFY COLUMN `dine_option` varchar(60) DEFAULT NULL");
+        $ran[] = 'Made dine_option nullable in orders';
+    } else {
+        $ran[] = 'Skipped: dine_option already nullable in orders';
+    }
+} catch (Throwable $e) {
+    $ran[] = 'Note: dine_option alter skipped - ' . $e->getMessage();
+}
+
 tt_ok(['message' => 'Migration complete.', 'actions' => $ran]);

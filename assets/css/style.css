@@ -1286,7 +1286,7 @@ textarea.input {
 
 @keyframes ttToastIn { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .sidebar:empty::after {
-  content: "Loading menu...";
+  content: "Loading products...";
   display: block;
   margin: 22px;
   color: var(--tt-ink-3);

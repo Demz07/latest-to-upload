@@ -6,6 +6,7 @@
 - New entries go under >> LATEST << at top of SESSION LOG section
 - NEVER delete past entries — append only, preserve full history
 - Format: 1-2 bullets per entry, concise
+- **CRITICAL: Full-stack changes required** — When modifying a feature, ALWAYS update ALL layers: backend (PHP/API/DB), frontend (HTML/JS/CSS), admin UI (branding/settings page), and kiosk UI. Never leave a feature half-done (backend-only). If the user/admin needs to configure it, there must be a UI for it in the admin panel. If the customer sees it, the kiosk must handle it.
 
 ## SYSTEM OVERVIEW
 ### Architecture
@@ -57,8 +58,33 @@
 - **Push notifications**: VAPID-based Web Push with 24h TTL. Subscription table `push_subscriptions`. Unique tag `tt-order-{orderId}` to avoid duplicate notifications.
 - **Image compression**: Client-side canvas compression before upload (1200px max for products, 900px for others, JPEG 0.82 quality).
 - **Kiosk context**: Store identified by `slug` query parameter, stored in `sessionStorage`. Shared across kiosk pages via `kioskSlug()` / `kioskSetContext()` helpers.
+- **Order type config**: `stores.order_type_enabled` (0/1 toggle) + `order_type_label_1`/`order_type_label_2` (varchar 60). Configurable via Branding & Theme page in admin. Kiosk checkout checks store config to show/hide the order type toggle. Backend `orders/create.php` only saves dine_option when enabled.
+
+### Database Schema (MySQL — MariaDB 11.4)
+
+**14 tables** in `if0_41350245_taptapos`:
+
+| Table | Key Columns | Notes |
+|-------|-------------|-------|
+| `accounts` | id, email, password_hash, full_name, role(owner/staff) | Auth users |
+| `account_stores` | account_id, store_id, role | Many-to-many: accounts ↔ stores |
+| `stores` | id, store_slug, store_name, tagline, platform_name, logo_url, theme_*, font_*, login_hero_*, btn_*, loading_*, vat_enabled, vat_rate, currency(PHP), receipt_footer, is_open, order_type_enabled, order_type_label_1, order_type_label_2 | Main store config, 40+ branding columns |
+| `categories` | id, store_id, name, emoji, icon_key, image_url, sort_order, is_active | Product categories |
+| `products` | id, store_id, category_id, name, description, price, image_url, stock, stock_alert, track_stock, is_available, sort_order | Product catalog |
+| `product_variants` | id, product_id, group_label, option_label, price, is_default, sort_order | Variant groups (Size, Temp, etc.) |
+| `product_addons` | id, product_id, name, price, is_active, sort_order | Add-on items per product |
+| `orders` | id, store_id, order_no, channel(kiosk/byod), device_key, customer_name, customer_phone, dine_option(dine_in/take_out), notes, subtotal, vat, total, payment_kind, payment_label, payment_ref, status(pending/paid/preparing/ready/completed/cancelled), paid_at, completed_at | Order records |
+| `order_items` | id, order_id, product_id, name_snapshot, variants_text, unit_price, quantity, line_total | Line items per order |
+| `order_counter` | store_id, business_day, last_no | Daily order numbering (PK: store_id+business_day) |
+| `payment_methods` | id, store_id, kind, display_name, account_name, account_no, qr_url, instructions, is_active, sort_order | Payment config per store |
+| `push_subscriptions` | id, store_id, account_id, endpoint, auth_key, p256dh_key | Web Push subscriptions (VAPID) |
+| `otp_codes` | id, email, code_hash, attempts, expires_at, used_at | Email verification codes |
+| `password_reset_tokens` | id, email, token, expires_at, used | Forgot-password tokens |
+
+**Key constraints**: All tables InnoDB with FK cascades. `stores` ↔ all child tables cascade on DELETE. `orders` → `order_items` cascade. `products` → `product_variants` + `product_addons` cascade. Charset: `utf8mb4_unicode_ci`.
 
 ## SESSION LOG
 ### >> LATEST <<
 ### 2026-06-01
+- SMB generalization (full-stack): made dine_option optional/configurable per store with toggle UI in Branding & Theme admin page, renamed F&B labels to generic terms across all files, updated seed defaults (categories/taglines/receipt footer) for non-F&B businesses, added order_type_enabled + order_type_label columns to stores table via migrate.php, bumped SW to tt-v6 with generic manifest descriptions. CRITICAL RULE added: always update ALL layers (backend + frontend + admin UI + kiosk UI)
 - Initialized project session memory + full system overview

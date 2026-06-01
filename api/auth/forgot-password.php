@@ -50,7 +50,7 @@ try {
       </p>
       <p style="color:#6B7280;font-size:13px;">This link expires in 1 hour. If you did not request this, you can safely ignore this email.</p>
       <hr style="border:none;border-top:1px solid #E5E7EB;margin:24px 0;" />
-      <p style="color:#9CA3AF;font-size:12px;">TapTapos &middot; Self-service kiosk for Filipino food businesses</p>
+      <p style="color:#9CA3AF;font-size:12px;">TapTapos &middot; Self-service ordering for your business</p>
     </div>';
   $mail->AltBody = 'Reset your TapTapos password. Visit: ' . $resetLink;
   $mail->send();

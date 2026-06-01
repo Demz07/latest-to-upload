@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900201" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780273177" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,16 +32,16 @@
 
   <section style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;">
     <h3 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;">Your details</h3>
-    <div class="k-field"><label class="k-label">Name (optional)</label><input type="text" class="k-input" id="custName" placeholder="Nickname or table name" /></div>
-    <div class="k-field"><label class="k-label">Phone (optional)</label><input type="tel" class="k-input" id="custPhone" placeholder="+63 9xx xxx xxxx" /></div>
-    <div class="k-field">
+    <div class="k-field"><label class="k-label">Name (optional)</label><input type="text" class="k-input" id="custName" placeholder="Your name" /></div>
+    <div class="k-field"><label class="k-label">Phone (optional)</label><input type="tel" class="k-input" id="custPhone" placeholder="+1 555 123 4567" /></div>
+    <div class="k-field" id="orderTypeSection" style="display:none;">
       <label class="k-label">Order type</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" id="dineIn" class="k-pay-opt">🍴 Dine in</button>
-        <button type="button" id="takeOut" class="k-pay-opt selected">🥡 Take out</button>
+        <button type="button" id="dineIn" class="k-pay-opt">Dine in</button>
+        <button type="button" id="takeOut" class="k-pay-opt selected">Take out</button>
       </div>
     </div>
-    <div class="k-field"><label class="k-label">Order notes (optional)</label><textarea class="k-textarea" id="notes" placeholder="e.g. no ice, less spicy"></textarea></div>
+    <div class="k-field"><label class="k-label">Order notes (optional)</label><textarea class="k-textarea" id="notes" placeholder="e.g. special requests"></textarea></div>
   </section>
 
   <section style="background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;">
@@ -62,7 +62,7 @@
   <img id="qrModalImg" src="" alt="QR large" style="max-width:90%;max-height:80%;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.5);">
 </div>
 
-<script src="../assets/js/api.js?v=1779900201"></script>
+<script src="../assets/js/api.js?v=1780273177"></script>
 <script>
 const Cart = {
   KEY: 'taptapos_cart_v1',
@@ -71,7 +71,7 @@ const Cart = {
   clear() { localStorage.removeItem(this.KEY); },
 };
 
-let store, cart = Cart.load(), dine = 'take_out', pay = null;
+let store, cart = Cart.load(), dine = null, pay = null;
 
 (async () => {
   if (!cart.length) { location.href = kioskLink('index.html'); return; }
@@ -86,8 +86,14 @@ let store, cart = Cart.load(), dine = 'take_out', pay = null;
 
   renderItems();
   renderPay();
-  document.getElementById('dineIn').onclick  = () => setDine('dine_in');
-  document.getElementById('takeOut').onclick = () => setDine('take_out');
+  if (Number(store.order_type_enabled)) {
+    dine = 'dine_in';
+    document.getElementById('orderTypeSection').style.display = '';
+    document.getElementById('dineIn').onclick  = () => setDine('dine_in');
+    document.getElementById('takeOut').onclick = () => setDine('take_out');
+    if (store.order_type_label_1) document.getElementById('dineIn').textContent = store.order_type_label_1;
+    if (store.order_type_label_2) document.getElementById('takeOut').textContent = store.order_type_label_2;
+  }
   document.getElementById('placeBtn').onclick = place;
 })();
 
@@ -163,7 +169,7 @@ async function place() {
       device_key: deviceKey,
       customer_name: name,
       customer_phone: document.getElementById('custPhone').value.trim(),
-      dine_option: dine,
+      dine_option: dine || '',
       notes: document.getElementById('notes').value.trim(),
       payment_kind: pay.kind,
       payment_label: pay.display_name,

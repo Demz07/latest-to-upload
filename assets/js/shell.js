@@ -149,7 +149,7 @@ const TTShell = {
         <div class="sb-section">Store Setup</div>
         ${nav('branding.html', 'palette', 'Branding & Theme', activePage)}
         ${nav('payment.html', 'credit-card', 'Payments', activePage)}
-        ${nav('products.html', 'package', 'Products & Menu', activePage)}
+        ${nav('products.html', 'package', 'Products', activePage)}
         ${nav('inventory.html', 'box', 'Inventory', activePage)}
         <div class="sb-section">Share</div>
         ${nav('byod.html', 'phone', 'BYOD QR Code', activePage)}

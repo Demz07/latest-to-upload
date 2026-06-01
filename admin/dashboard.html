@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Overview · TapTapos Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=1779900200" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
 <script>
 (function(){
   try {
@@ -117,8 +117,8 @@
   </div>
 </div>
 
-<script src="../assets/js/api.js?v=1779900200"></script>
-<script src="../assets/js/shell.js?v=1779900200"></script>
+<script src="../assets/js/api.js?v=1780273177"></script>
+<script src="../assets/js/shell.js?v=1780273177"></script>
 <script>
 (async () => {
   await TTShell.init('dashboard.html');
@@ -155,7 +155,7 @@
   const tasks = [
     { done: !!store.logo_url || !!store.store_name, label: 'Set up store branding (name, logo, theme)', link: 'branding.html' },
     { done: pms.length > 0, label: `Activate at least one payment method (${pms.length} active)`, link: 'payment.html' },
-    { done: products.length > 0, label: `Add menu items (${products.length} so far)`, link: 'products.html' },
+    { done: products.length > 0, label: `Add products (${products.length} so far)`, link: 'products.html' },
   ];
   document.getElementById('checklist').innerHTML = tasks.map(t => `
     <li class="checklist-item ${t.done ? 'done' : ''}">
@@ -206,7 +206,7 @@
     <div class="order-mini">
       <div class="order-mini-no">#${o.order_no}</div>
       <div class="order-mini-meta">
-        <div class="order-mini-name">${TTfmt.escape(o.customer_name || 'Walk-in')}</div>
+        <div class="order-mini-name">${TTfmt.escape(o.customer_name || 'Guest')}</div>
         <div class="order-mini-time">${TTfmt.date(o.created_at)}</div>
       </div>
       <div class="order-mini-amt">${TTfmt.money(o.total)}</div>

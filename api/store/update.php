@@ -45,7 +45,10 @@ $fields = [
     'currency'       => fn($v) => tt_str($v, 8),
     'receipt_footer' => fn($v) => tt_str($v, 255),
     'kiosk_url'      => fn($v) => tt_str($v, 500),
-    'is_open'        => fn($v) => (int)!!$v,
+    'is_open'              => fn($v) => (int)!!$v,
+    'order_type_enabled'   => fn($v) => (int)!!$v,
+    'order_type_label_1'   => fn($v) => tt_str($v, 60),
+    'order_type_label_2'   => fn($v) => tt_str($v, 60),
 ];
 
 $set = [];

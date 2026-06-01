@@ -30,8 +30,16 @@ $customer_name  = tt_str($in['customer_name']  ?? '', 120);
 if ($customer_name === '') $customer_name = 'Guest';
 $customer_phone = tt_str($in['customer_phone'] ?? '', 40);
 
-$dine_in_raw = (string)($in['dine_option'] ?? 'take_out');
-$dine_option = in_array($dine_in_raw, ['dine_in','take_out'], true) ? $dine_in_raw : 'take_out';
+// Only process dine_option if the store has order types enabled
+$storeConfig = tt_db()->prepare('SELECT order_type_enabled, order_type_label_1, order_type_label_2 FROM stores WHERE id = ?');
+$storeConfig->execute([$store_id]);
+$sc = $storeConfig->fetch();
+$orderTypeEnabled = $sc && (int)$sc['order_type_enabled'] === 1;
+$dine_option = null;
+if ($orderTypeEnabled) {
+    $dine_in_raw = (string)($in['dine_option'] ?? 'dine_in');
+    $dine_option = in_array($dine_in_raw, ['dine_in','take_out'], true) ? $dine_in_raw : 'dine_in';
+}
 
 $notes        = tt_str($in['notes'] ?? '', 500);
 $payment_kind  = tt_str($in['payment_kind'] ?? 'custom', 40);
@@ -104,7 +112,7 @@ try {
          subtotal, vat, total, payment_kind, payment_label, payment_ref, status, paid_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $paid_at = ($payment_kind === 'cash') ? null : date('Y-m-d H:i:s');
-    $ins->execute([$store_id, $order_no, $channel, $device_key ?: null, $customer_name, $customer_phone, $dine_option, $notes,
+    $ins->execute([$store_id, $order_no, $channel, $device_key ?: null, $customer_name, $customer_phone, $dine_option ?: null, $notes,
                    tt_decimal($subtotal), tt_decimal($vat), tt_decimal($total),
                    $payment_kind, $payment_label, $payment_ref, $status, $paid_at]);
     $order_id = (int)$db->lastInsertId();

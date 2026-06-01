@@ -1,9 +1,9 @@
-const CACHE = 'tt-v5';
+const CACHE = 'tt-v6';
 const ADM_MANIFEST = {
-  "name": "TapTapos","short_name": "TapTapos","description": "Self-service ordering for Filipino food and beverage businesses.","start_url": "/","display": "standalone","background_color": "#C53030","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","food","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
+  "name": "TapTapos","short_name": "TapTapos","description": "Self-service ordering made simple.","start_url": "/","display": "standalone","background_color": "#C53030","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
 };
 const KSK_MANIFEST = {
-  "name": "TapTapos Kiosk","short_name": "Order","description": "Order from your favorite store.","start_url": "/kiosk/","display": "standalone","background_color": "#FAFAF7","theme_color": "#C53030","orientation": "portrait-primary","categories": ["food","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
+  "name": "TapTapos Kiosk","short_name": "Order","description": "Order from your local store.","start_url": "/kiosk/","display": "standalone","background_color": "#FAFAF7","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
 };
 
 const PRECACHE = [
@@ -11,8 +11,8 @@ const PRECACHE = [
   '/favicon.png',
   '/icon-192x192.png',
   '/icon-512x512.png',
-  '/assets/css/style.css?v=1779900200',
-  '/assets/js/api.js?v=1779900200',
+  '/assets/css/style.css?v=1780273177',
+  '/assets/js/api.js?v=1780273177',
 ];
 
 self.addEventListener('install', e => {

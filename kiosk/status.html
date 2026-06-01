@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Track Order · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1779900200" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780273177" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 <body class="k-status-body">
   <div class="k-status-page">
     <header class="k-status-header">
-      <a href="index.html" id="menuBackLink" class="k-status-back">← Menu</a>
+      <a href="index.html" id="menuBackLink" class="k-status-back">← Products</a>
       <h1 id="storeName">TapTapos</h1>
     </header>
 
@@ -67,7 +67,7 @@
     </section>
   </div>
 
-<script src="../assets/js/api.js?v=1779900200"></script>
+<script src="../assets/js/api.js?v=1780273177"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 let pollTimer = null;
@@ -75,10 +75,10 @@ let activeOrderNo = null;
 
 const STATUS_LABELS = {
   pending:    { label: 'Awaiting payment', color: '#F59E0B', bg: '#FEF3C7', msg: 'Please complete payment to start preparation.' },
-  paid:       { label: 'Payment received', color: '#3B82F6', bg: '#DBEAFE', msg: 'Salamat! We received your payment. Preparing your order shortly.' },
-  preparing:  { label: 'Preparing',        color: '#8B5CF6', bg: '#EDE9FE', msg: 'Our team is making your order right now. Hang tight!' },
-  ready:      { label: 'Ready for pickup', color: '#16A34A', bg: '#DCFCE7', msg: 'Your order is ready! Please proceed to the counter.' },
-  completed:  { label: 'Completed',        color: '#1A1A1A', bg: '#F0F0F0', msg: 'Order completed. Salamat po — come again!' },
+  paid:       { label: 'Payment received', color: '#3B82F6', bg: '#DBEAFE', msg: 'Payment received. Your order will be processed shortly.' },
+  preparing:  { label: 'Preparing',        color: '#8B5CF6', bg: '#EDE9FE', msg: 'We are processing your order. Hang tight!' },
+  ready:      { label: 'Ready for pickup', color: '#16A34A', bg: '#DCFCE7', msg: 'Your order is ready!' },
+  completed:  { label: 'Completed',        color: '#1A1A1A', bg: '#F0F0F0', msg: 'Order completed. Thank you — come again!' },
   cancelled:  { label: 'Cancelled',        color: '#DC2626', bg: '#FEE2E2', msg: 'This order was cancelled.' },
 };
 const ORDER_OF_STEPS = ['pending','paid','preparing','ready','completed'];

@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Products & Menu · TapTapos Admin</title>
+    <title>Products · TapTapos Admin</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/style.css?v=1779900200" />
+    <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
     <style>
       .img-delete-btn {
         display: inline-flex;
@@ -182,7 +182,7 @@
             <button id="hamburger" class="topbar-hamburger" aria-label="Menu">
               ☰
             </button>
-            <h1>Products & Menu</h1>
+            <h1>Products</h1>
           </div>
           <div class="topbar-right">
             <div id="storePill" class="store-pill"></div>
@@ -190,7 +190,7 @@
         </header>
         <main class="content">
           <div class="page-head">
-            <h2>Your menu</h2>
+            <h2>Your products</h2>
             <p class="page-sub">
               Add, edit, organize, and bulk manage products that appear on the
               kiosk.
@@ -480,8 +480,8 @@
       </div>
     </div>
 
-    <script src="../assets/js/api.js?v=1779900200"></script>
-    <script src="../assets/js/shell.js?v=1779900200"></script>
+    <script src="../assets/js/api.js?v=1780273177"></script>
+    <script src="../assets/js/shell.js?v=1780273177"></script>
     <script>
       let allProducts = [];
       let allCats = [];
@@ -877,7 +877,7 @@
         return c?.emoji || (c?.icon_key ? "◉" : c?.image_url ? "▣" : "");
       }
       function svgIcon(key, size = 23) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATEGORY_ICONS[key] || CATEGORY_ICONS.meals}</svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATEGORY_ICONS[key] || CATEGORY_ICONS.box}</svg>`;
       }
 
       function toggleProductSelection(id, checked) {

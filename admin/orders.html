@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order Queue · TapTapos Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=1779900200" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
 <script>
 (function(){
   try {
@@ -72,8 +72,8 @@
   </div>
 </div>
 
-<script src="../assets/js/api.js?v=1779900200"></script>
-<script src="../assets/js/shell.js?v=1779900200"></script>
+<script src="../assets/js/api.js?v=1780273177"></script>
+<script src="../assets/js/shell.js?v=1780273177"></script>
 <script>
 let lastIds = new Set();
 
@@ -138,7 +138,7 @@ function orderCard(o) {
     <div class="queue-card-head">
       <div>
         <div class="queue-card-no">#${o.order_no}</div>
-        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Walk-in')} · ${o.dine_option === 'dine_in' ? 'Dine-in' : 'Take-out'} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
+        <div class="queue-card-meta">${TTfmt.escape(o.customer_name || 'Guest')}${o.dine_option ? ' · ' + (o.dine_option === 'dine_in' ? 'Dine-in' : 'Take-out') : ''} · ${o.channel === 'byod' ? 'BYOD' : 'Kiosk'}</div>
         <div class="queue-card-meta">${TTfmt.date(o.created_at)}</div>
       </div>
       <span class="badge badge-${o.status}">${o.status}</span>

@@ -25,7 +25,7 @@
 
 /* =========================================================
    TapTapos — Kiosk app (customer-facing)
-   Browse menu, add to cart, go to checkout.
+   Browse products, add to cart, go to checkout.
    ========================================================= */
 
 let lastClickedCard = null;
@@ -118,7 +118,7 @@ const CATEGORY_ICONS = {
       TT.listProducts(true, sid),
     ]);
   } catch (e) {
-    document.body.innerHTML = `<div style="padding:40px;text-align:center;"><h2>Could not load menu</h2><p style="color:#888;">${e.message}</p><button onclick="location.reload()">Retry</button></div>`;
+    document.body.innerHTML = `<div style="padding:40px;text-align:center;"><h2>Could not load products</h2><p style="color:#888;">${e.message}</p><button onclick="location.reload()">Retry</button></div>`;
     return;
   }
 
@@ -256,7 +256,7 @@ function categoryMark(c, fallback = '📦') {
 }
 
 function svgIcon(key) {
-  return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATEGORY_ICONS[key] || CATEGORY_ICONS.meals}</svg>`;
+  return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATEGORY_ICONS[key] || CATEGORY_ICONS.box}</svg>`;
 }
 
 function openProduct(id) {
