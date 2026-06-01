@@ -20,10 +20,20 @@
         <h2>My Businesses</h2>
         <p class="page-sub">Choose a business workspace or create a new one from scratch.</p>
       </div>
-      <button class="btn-ghost" id="logoutBtn" style="flex-shrink:0;height:40px;padding:0 16px;font-size:13px;gap:6px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Sign out
-      </button>
+      <div class="page-head-actions" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <div class="view-toggle" id="viewToggle">
+          <button type="button" class="active" data-view="grid" title="Grid view" aria-label="Grid view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </button>
+          <button type="button" data-view="list" title="List view" aria-label="List view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+        </div>
+        <button class="btn-ghost" id="logoutBtn" style="flex-shrink:0;height:40px;padding:0 16px;font-size:13px;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign out
+        </button>
+      </div>
     </div>
     <div id="bizList" class="business-grid"></div>
     <section class="card business-create-card">
@@ -89,7 +99,7 @@
       <div class="business-card-wrap" data-id="${b.id}">
         <button class="business-card" data-id="${b.id}">
           <div class="business-logo">${b.logo_url ? `<img src="${b.logo_url}" alt="">` : TTfmt.escape((b.store_name || 'S')[0].toUpperCase())}</div>
-          <div><strong>${TTfmt.escape(b.store_name)}</strong><span>${TTfmt.escape(b.tagline || b.role || 'Business')}</span></div>
+          <div><strong>${TTfmt.escape(b.store_name)}</strong><span class="biz-name">${TTfmt.escape(b.tagline || b.role || 'Business')}</span></div>
           ${b.role === 'owner' ? `<span class="business-delete-btn" data-id="${b.id}" title="Delete business" aria-label="Delete ${TTfmt.escape(b.store_name)}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
           </span>` : ''}
@@ -115,8 +125,25 @@
     });
   }
 
+  function setView(view) {
+    const box = document.getElementById('bizList');
+    box.classList.toggle('list-view', view === 'list');
+    box.classList.toggle('grid-view', view !== 'list');
+    document.querySelectorAll('#viewToggle button').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    localStorage.setItem('biz_view', view);
+  }
+
   const list = await TT.listBusinesses();
+  const savedView = localStorage.getItem('biz_view') || 'grid';
   renderList(list);
+  setView(savedView);
+
+  document.getElementById('viewToggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-view]');
+    if (btn) setView(btn.dataset.view);
+  });
 
   document.getElementById('deleteCancelBtn').onclick = () => {
     document.getElementById('deleteModal').style.display = 'none';

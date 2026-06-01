@@ -11,6 +11,12 @@ TapTapos is a POS/kiosk system for Filipino F&B businesses. Deployed on Infinity
 - **InfinityFree bot protection** intercepts `.json` requests; the SW serves manifests from embedded code to bypass this
 - **After file uploads**, the user must visit `https://taptapos.gt.tc/api/migrate.php` while logged in as admin to create new DB columns/tables
 
+## Critical AI instructions
+
+- **After every update**, list the exact files you changed (e.g. `admin/businesses.html`, `assets/css/style.css`) so the user knows what was modified
+- **Reference file**: `Session Memory/taptapos/session_memory.md` is the source of truth for what was done — read it to understand the project history and update it after each session
+- **Always sync** changed files to the secondary mirror at `C:\Users\Dave\Downloads\for infinityfree upload`
+
 ## Build / lint / test
 
 No build system or test framework is set up. The project is pure PHP + vanilla JS + CSS. To validate changes:
@@ -80,6 +86,12 @@ No build system or test framework is set up. The project is pure PHP + vanilla J
 
 ### What was done recently
 
+- Added splash screen (full-page overlay with logo + spinner) showing on login, register, business select, and business create — uses `icon-512x512.png` with pop-in animation. Files: `index.html`, `admin/businesses.html`, `assets/css/style.css`
+- Moved `.business-delete-btn` inside `.business-card`, vertically centered (`top:50%; transform:translateY(-50%)`), hovers on `.business-card:hover`. Touch devices always show delete button via `@media (hover:none)`
+- Changed business list grid from `auto-fit` to `auto-fill` for equal card widths
+- Added list/grid view toggle on business page with localStorage persistence. Grid = multi-column, List = single column horizontal layout
+- Fixed `.business-card span` CSS conflict — renamed to `.biz-name` so delete button span isn't affected
+- Added `.row-3` base CSS definition (3-column grid with responsive breakpoints)
 - Added PWA push notifications with VAPID keys, `push_subscriptions` DB table, subscribe/send PHP endpoints, SW push/notificationclick/pushsubscriptionchange handlers
 - Added `payment_label` column to `orders` — stores `pay.display_name` from checkout, displayed on receipts and admin queue
 - Made QR code clickable on checkout page (modal overlay)

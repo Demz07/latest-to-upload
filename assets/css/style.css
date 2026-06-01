@@ -1606,6 +1606,9 @@ textarea.input {
   background:var(--tt-bg) !important;
   box-shadow:inset 4px 4px 9px rgba(0,0,0,.08), inset -4px -4px 9px rgba(255,255,255,.7);
 }
+.row-3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+@media (max-width:1100px){ .row-3 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (max-width:640px){ .row-3 { grid-template-columns:1fr; } }
 .row-4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; }
 @media (max-width:1100px){ .row-4 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
 @media (max-width:640px){ .row-4 { grid-template-columns:1fr; } }
@@ -2210,13 +2213,14 @@ body.theme-brutalism { all: unset; }
 /* Account business chooser */
 .business-page { min-height: 100dvh; background: var(--tt-bg); padding: 28px; }
 .business-shell { max-width: 980px; margin: 0 auto; }
-.business-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; }
+.business-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; align-content: start; }
+.business-grid.list-view { grid-template-columns: 1fr; }
 .business-card { text-align: left; border: 1px solid var(--tt-line); background: var(--tt-card); border-radius: var(--tt-radius); padding: 16px; display: flex; gap: 12px; align-items: center; cursor: pointer; transition: border-color .15s, transform .15s; position: relative; }
 .business-card:hover { border-color: var(--tt-primary); transform: translateY(-1px); }
 .business-logo { width: 44px; height: 44px; border-radius: 10px; background: var(--tt-primary); color:#fff; display:grid; place-items:center; font-weight:800; overflow:hidden; flex:0 0 auto; }
 .business-logo img { width:100%; height:100%; object-fit:cover; }
 .business-card strong { display:block; font-size:15px; }
-.business-card span { display:block; color:var(--tt-ink-3); font-size:12px; margin-top:3px; }
+.business-card .biz-name { display:block; color:var(--tt-ink-3); font-size:12px; margin-top:3px; }
 .business-create-card { margin-top: 18px; }
 
 .business-card-wrap {
@@ -2224,8 +2228,9 @@ body.theme-brutalism { all: unset; }
 }
 .business-delete-btn {
   position: absolute;
-  top: 8px;
+  top: 50%;
   right: 8px;
+  transform: translateY(-50%);
   width: 28px;
   height: 28px;
   display: flex;
@@ -2247,6 +2252,62 @@ body.theme-brutalism { all: unset; }
   color: var(--tt-danger);
   background: #FEF2F2;
   border-color: #FECACA;
+}
+
+/* View toggle */
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--tt-line-2);
+  padding: 4px;
+  border-radius: 8px;
+  margin-right: 8px;
+}
+.view-toggle button {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--tt-ink-3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.view-toggle button:hover {
+  color: var(--tt-ink-2);
+}
+.view-toggle button.active {
+  background: #fff;
+  color: var(--tt-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+/* List view for businesses */
+.business-grid.list-view .business-card {
+  width: 100%;
+  padding: 12px 16px;
+}
+.business-grid.list-view .business-card {
+  flex-direction: row;
+  align-items: center;
+}
+.business-grid.list-view .business-logo {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+.business-grid.list-view .business-card strong {
+  font-size: 14px;
+}
+.business-grid.list-view .biz-name {
+  font-size: 12px;
+}
+@media (max-width: 560px) {
+  .view-toggle { margin-right: 0; }
+  .business-grid.list-view { grid-template-columns: 1fr; }
 }
 
 /* Modal overlay + dialog */
@@ -2328,7 +2389,17 @@ body.theme-brutalism { all: unset; }
   background: var(--tt-line-2);
 }
 
-@media (max-width: 560px) { .business-page { padding: 16px; } .business-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .business-page { padding: 16px; }
+  .business-grid { grid-template-columns: 1fr; }
+  .business-page .page-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .business-page .page-head > div { flex: 1; }
+  .business-page .page-head .page-head-actions { justify-content: flex-end; }
+}
+/* Touch devices: always show delete button */
+@media (hover: none) {
+  .business-delete-btn { opacity: 1; }
+}
 
 /* === Product manage categories button === */
 #manageCatsBtn {

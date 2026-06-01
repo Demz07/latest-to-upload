@@ -86,6 +86,8 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 10:53 AM
+- Businesses list enhancements: centered `.business-delete-btn` vertically (top:50%+translateY); changed grid to `auto-fill` for equal card widths; added list/grid view toggle with localStorage persistence; fixed `.business-card span` CSS conflict (renamed to `.biz-name`); added `.row-3` base definition; mobile fixes — hover:none rule for delete button visibility on touch, page head stacks on small screens. Files: `admin/businesses.html`, `assets/css/style.css`. Synced to mirror.
 ### 2026-06-01 10:40 AM
 - Card delete button UX: moved `.business-delete-btn` inside `.business-card` (as span), hover trigger on `.business-card:hover` instead of wrapper, positioned absolutely inside card. Added splash screen (full-page overlay with logo + spinner) showing on login, register, business select, and business create — uses `icon-512x512.png` with pop-in animation. Files: `admin/businesses.html`, `index.html`, `assets/css/style.css`. Synced to secondary mirror.
 ### 2026-06-01 10:07 AM
