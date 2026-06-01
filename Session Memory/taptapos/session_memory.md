@@ -86,6 +86,8 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-01 10:40 AM
+- Card delete button UX: moved `.business-delete-btn` inside `.business-card` (as span), hover trigger on `.business-card:hover` instead of wrapper, positioned absolutely inside card. Added splash screen (full-page overlay with logo + spinner) showing on login, register, business select, and business create — uses `icon-512x512.png` with pop-in animation. Files: `admin/businesses.html`, `index.html`, `assets/css/style.css`. Synced to secondary mirror.
 ### 2026-06-01 10:07 AM
 - Full-stack: Configurable status flow + labels with business type templates. Added status_config JSON column, 5 templates (F&B, SPA, Retail, Service, Parcel), template dropdown on create business, status flow UI in Branding & Theme (toggle steps + edit labels), dynamic tabs/badges/buttons in admin orders, dynamic progress bar + labels in kiosk tracking, custom labels in receipt and dashboard. Per-business, no interference.
 ### 2026-06-01 09:58 AM

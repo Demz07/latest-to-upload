@@ -67,6 +67,14 @@
   </div>
 </div>
 
+<div id="splashOverlay" class="splash-overlay">
+  <div class="splash-content">
+    <img src="/icon-512x512.png" alt="TapTapos" class="splash-logo" />
+    <div class="splash-spinner"></div>
+    <p class="splash-text" id="splashText">Loading...</p>
+  </div>
+</div>
+
 <script src="../assets/js/api.js?v=1780273177"></script>
 <script>
 (async () => {
@@ -82,15 +90,18 @@
         <button class="business-card" data-id="${b.id}">
           <div class="business-logo">${b.logo_url ? `<img src="${b.logo_url}" alt="">` : TTfmt.escape((b.store_name || 'S')[0].toUpperCase())}</div>
           <div><strong>${TTfmt.escape(b.store_name)}</strong><span>${TTfmt.escape(b.tagline || b.role || 'Business')}</span></div>
+          ${b.role === 'owner' ? `<span class="business-delete-btn" data-id="${b.id}" title="Delete business" aria-label="Delete ${TTfmt.escape(b.store_name)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </span>` : ''}
         </button>
-        ${b.role === 'owner' ? `<button class="business-delete-btn" data-id="${b.id}" title="Delete business" aria-label="Delete ${TTfmt.escape(b.store_name)}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-        </button>` : ''}
       </div>
     `).join('') : '<div class="empty-state">No businesses yet. Create your first one below.</div>';
 
     box.querySelectorAll('.business-card').forEach(btn => btn.onclick = async () => {
       await TT.selectBusiness(btn.dataset.id);
+      document.getElementById('splashText').textContent = 'Opening business…';
+      document.getElementById('splashOverlay').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 300));
       location.href = 'dashboard.html';
     });
 
@@ -154,6 +165,9 @@
       const name = document.getElementById('bizName').value.trim();
       const tpl = document.getElementById('bizTemplate').value;
       await TT.createBusiness(name, tpl);
+      document.getElementById('splashText').textContent = 'Setting up your business…';
+      document.getElementById('splashOverlay').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 300));
       location.href = 'dashboard.html';
     } catch (err) { status.textContent = err.message || 'Could not create business.'; status.classList.add('show'); }
   };

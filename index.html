@@ -125,6 +125,14 @@
     </main>
 </div>
 
+<div id="splashOverlay" class="splash-overlay">
+  <div class="splash-content">
+    <img src="/icon-512x512.png" alt="TapTapos" class="splash-logo" />
+    <div class="splash-spinner"></div>
+    <p class="splash-text" id="splashText">Loading...</p>
+  </div>
+</div>
+
 <script src="assets/js/api.js?v=1780273177"></script>
 <script>
   // Toggle password visibility
@@ -174,6 +182,9 @@
         email: document.getElementById('registerEmail').value.trim(),
         password: document.getElementById('registerPassword').value
       });
+      document.getElementById('splashText').textContent = 'Creating your business…';
+      document.getElementById('splashOverlay').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 300));
       location.href = 'admin/businesses.html';
     } catch (e) {
       err.textContent = e.message || 'Registration failed';
@@ -191,7 +202,10 @@
     err.classList.add('hidden');
     btn.disabled = true; btn.textContent = 'Signing in…';
     try {
-      const res = await TT.login(email, password);
+      await TT.login(email, password);
+      document.getElementById('splashText').textContent = 'Signing in…';
+      document.getElementById('splashOverlay').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 300));
       location.href = 'admin/businesses.html';
     } catch (e) {
       err.textContent = e.message || 'Login failed';
