@@ -1,9 +1,6 @@
-const CACHE = 'tt-v6';
+const CACHE = 'tt-v7-admin';
 const ADM_MANIFEST = {
   "name": "TapTapos","short_name": "TapTapos","description": "Self-service ordering made simple.","start_url": "/","display": "standalone","background_color": "#C53030","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
-};
-const KSK_MANIFEST = {
-  "name": "TapTapos Kiosk","short_name": "Order","description": "Order from your local store.","start_url": "/kiosk/","display": "standalone","background_color": "#FAFAF7","theme_color": "#C53030","orientation": "portrait-primary","categories": ["business","utilities"],"icons":[{"src":"/icon-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512x512.png","sizes":"512x512","type":"image/png"}]
 };
 
 const PRECACHE = [
@@ -35,10 +32,6 @@ self.addEventListener('fetch', e => {
 
   if (url.pathname === '/manifest.json') {
     e.respondWith(manifestResponse(ADM_MANIFEST));
-    return;
-  }
-  if (url.pathname === '/manifest-kiosk.json') {
-    e.respondWith(manifestResponse(KSK_MANIFEST));
     return;
   }
 

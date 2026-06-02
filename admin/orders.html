@@ -294,7 +294,7 @@
         const activeTab = document.querySelector("#statusFilter .tab.active");
         var status;
         if (isKanban) {
-          status = ALL_STATUSES.join(",");
+          status = cfg.flow.join(",");
         } else if (activeTab && activeTab.dataset.value) {
           status = activeTab.dataset.value;
         } else {
@@ -304,7 +304,7 @@
         const q = document.getElementById("queue");
         if (!list.length) {
           if (isKanban) {
-            ALL_STATUSES.forEach(function(status) {
+            cfg.flow.forEach(function(status) {
               var col = document.getElementById("col-" + status);
               var count = document.getElementById("count-" + status);
               if (!col) return;
@@ -326,17 +326,17 @@
         }
         const newIds = new Set(list.map((o) => o.id));
         if (isKanban) {
-          if (!document.getElementById("col-pending")) {
+          if (!document.getElementById("col-" + cfg.flow[0])) {
             renderKanban();
           }
           queueStaggeredOnce = false;
           const byStatus = {};
-          ALL_STATUSES.forEach(function(s) { byStatus[s] = []; });
+          cfg.flow.forEach(function(s) { byStatus[s] = []; });
           list.forEach(function(o) {
             const s = o.status;
-            (byStatus[s] || byStatus["pending"]).push(o);
+            (byStatus[s] || byStatus[cfg.flow[0]]).push(o);
           });
-          ALL_STATUSES.forEach(function(status) {
+          cfg.flow.forEach(function(status) {
             const col = document.getElementById("col-" + status);
             const count = document.getElementById("count-" + status);
             if (!col) return;
@@ -500,7 +500,7 @@
         const cfg = store._sc || (store._sc = parseStatusConfig(store.status_config));
         const q = document.getElementById("queue");
         q.className = "kanban-board";
-        q.innerHTML = ALL_STATUSES.map(function (status) {
+        q.innerHTML = cfg.flow.map(function (status) {
           return kanbanCol(status, store, cfg);
         }).join("");
         if (typeof attachDragListeners === "function") attachDragListeners();

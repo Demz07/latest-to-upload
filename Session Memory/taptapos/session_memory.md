@@ -86,11 +86,11 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-02 02:48 AM
+- Fixed kiosk manifest: moved from SW intercept / PHP to inline base64 data URI in all 4 kiosk HTML pages. Manifest embedded as `data:application/json;base64,...` — zero network requests, zero PHP, zero cache issues. Manifest validates correctly. Files: kiosk/index.html, kiosk/checkout.html, kiosk/status.html, kiosk/receipt.html. Synced to mirror.
+### 2026-06-02 02:29 AM
+- Kanban now uses cfg.flow (from branding status_config) instead of ALL_STATUSES for fetching orders and rendering columns. Only statuses that are toggled ON (TRUE) in Branding > Status Flow appear as kanban columns. File: admin/orders.html. Synced to mirror.
 ### 2026-06-01 09:27 PM
-- Fixed refresh button: wrapped in async with try/catch + error logging. Added safety check in load() kanban branch to call renderKanban() if DOM not ready. Also removed hardcoded password from index.html. Files: admin/orders.html, index.html. Synced to mirror.
-### 2026-06-01 09:04 PM
-- Removed hardcoded password `value="taptapos123"` from index.html login form. Password field now starts empty. File: index.html. Synced to mirror.
-### 2026-06-01 08:53 PM
 - Kanban view now always fetches ALL statuses (ignores active filter tab) so orders show regardless of which tab was selected in grid view. Empty state message "No active orders right now." now renders inside kanban columns when no orders. File: admin/orders.html. Synced to mirror.
 ### 2026-06-01 08:27 PM
 - Added push notification to `api/orders/update_status.php` — now sends push to admin subscribers whenever order status changes (same as create.php does on new order). Fixes admin not receiving push when Kanban drag-drop changes order status. Also fixed SyntaxError in kiosk/status.html (dangling STATUS_COLORS properties after bad edit), and reduced kiosk polling to 3s. Files: api/orders/update_status.php, kiosk/status.html. Synced to mirror.

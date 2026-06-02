@@ -652,3 +652,25 @@ body {
 @keyframes kShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 @media(max-width:900px){.k-sk-card{min-height:220px}}
 @media(max-width:420px){.k-sk-card{min-height:170px}}
+
+/* Store selector */
+.ss-wrap { position:fixed; inset:0; background: var(--k-bg); z-index: 999; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
+.ss-wrap.show { display: flex; }
+.ss-inner { width: 100%; max-width: 440px; text-align: center; }
+.ss-logo { width: 72px; height: 72px; background: var(--k-primary); color: #fff; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; margin: 0 auto 16px; overflow: hidden; }
+.ss-logo img { width: 100%; height: 100%; object-fit: cover; }
+.ss-title { font-size: 26px; font-weight: 800; color: var(--k-primary); margin: 0 0 6px; }
+.ss-sub { color: var(--k-ink-2, #6b7280); font-size: 15px; margin: 0 0 24px; }
+.ss-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.ss-form input { flex: 1; padding: 12px 16px; border: 1.5px solid var(--k-line, #e5e7eb); border-radius: 10px; font-size: 16px; font-family: inherit; background: var(--k-card); outline: none; }
+.ss-form input:focus { border-color: var(--k-primary); }
+.ss-go { padding: 12px 20px; white-space: nowrap; }
+.ss-error { color: #dc2626; font-size: 14px; margin-bottom: 8px; text-align: left; padding: 0 4px; }
+.ss-recent-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--k-ink-3, #9ca3af); margin: 24px 0 12px; text-align: left; }
+.ss-recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; text-align: left; }
+.ss-store-card { background: var(--k-card); border: 1.5px solid var(--k-line, #e5e7eb); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s; }
+.ss-store-card:hover { border-color: var(--k-primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.ss-store-card .ss-sc-logo { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--k-line, #f0f0f0); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--k-primary); font-size: 18px; overflow: hidden; flex-shrink: 0; }
+.ss-store-card .ss-sc-logo img { width: 100%; height: 100%; object-fit: cover; }
+.ss-store-card .ss-sc-name { font-weight: 700; font-size: 14px; color: var(--k-ink-1, #1a1a1a); }
+.ss-store-card .ss-sc-tag { font-size: 11px; color: var(--k-ink-3, #9ca3af); }

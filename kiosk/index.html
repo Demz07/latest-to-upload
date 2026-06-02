@@ -6,7 +6,7 @@
   <title>Order · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780273177" />
-<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest-kiosk.json";document.head.appendChild(e)}</script>
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw-kiosk.js').catch(function(){})}var M='data:application/json;base64,eyJuYW1lIjoiVGFwVGFwb3MgS2lvc2siLCJzaG9ydF9uYW1lIjoiVGFwVGFwb3MiLCJkZXNjcmlwdGlvbiI6Ik9yZGVyIGZyb20geW91ciBmYXZvcml0ZSBzdG9yZS4iLCJzdGFydF91cmwiOiIva2lvc2svIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI0ZBRkFGNyIsInRoZW1lX2NvbG9yIjoiI0M1MzAzMCIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQtcHJpbWFyeSIsImNhdGVnb3JpZXMiOlsiZm9vZCIsInV0aWxpdGllcyJdLCJpY29ucyI6W3sic3JjIjoiL2ljb24tMTkyeDE5Mi5wbmciLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiIvaWNvbi01MTJ4NTEyLnBuZyIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmcifV19';document.head.appendChild(Object.assign(document.createElement('link'),{rel:'manifest',href:M}))</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="TapTapos">
@@ -62,6 +62,24 @@
   </div>
 </div>
 
+<!-- Store selector (shown when no slug) -->
+<div id="storeSelector" class="ss-wrap" style="display:none;">
+  <div class="ss-inner">
+    <div class="ss-logo">T</div>
+    <h1 class="ss-title">TapTapos Kiosk</h1>
+    <p class="ss-sub">Select a store to order from</p>
+    <form id="ssForm" class="ss-form">
+      <input id="ssInput" type="text" placeholder="Enter store name or code" autocomplete="off" required />
+      <button type="submit" class="k-btn-primary ss-go">Go</button>
+    </form>
+    <div id="ssError" class="ss-error" style="display:none;"></div>
+    <div id="ssRecent">
+      <p class="ss-recent-label">Recent stores</p>
+      <div id="ssRecentList" class="ss-recent-grid"></div>
+    </div>
+  </div>
+</div>
+
 <!-- Variant picker modal -->
 <div class="k-modal-overlay" id="variantModal">
   <div class="k-modal">
@@ -85,6 +103,85 @@
 </div>
 
 <script src="../assets/js/api.js?v=1780273177"></script>
+<script>
+// Store selector init — runs BEFORE kiosk.js
+(function () {
+  var slug = new URLSearchParams(location.search).get('slug') ||
+             sessionStorage.getItem('tt_kiosk_slug') || '';
+  if (slug) {
+    // Has slug — let kiosk.js handle normal flow, hide selector
+    return;
+  }
+
+  // No slug — show store selector, stop kiosk.js from running
+  document.getElementById('storeSelector').style.display = 'flex';
+  document.getElementById('storeSelector').classList.add('show');
+  document.getElementById('kLoading').style.display = 'none';
+  document.querySelector('.k-app').style.display = 'none';
+
+  function getRecentStores() {
+    try { return JSON.parse(localStorage.getItem('tt_recent_kiosk_stores') || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function saveRecentStore(store) {
+    var rec = getRecentStores().filter(function (r) { return r.slug !== store.store_slug; });
+    rec.unshift({
+      slug: store.store_slug,
+      name: store.store_name,
+      logo: store.logo_url,
+      primary: store.theme_primary
+    });
+    try { localStorage.setItem('tt_recent_kiosk_stores', JSON.stringify(rec.slice(0, 10))); } catch (e) {}
+  }
+
+  function renderRecent() {
+    var rec = getRecentStores();
+    var el = document.getElementById('ssRecentList');
+    var wrap = document.getElementById('ssRecent');
+    if (!rec.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    el.innerHTML = rec.map(function (s) {
+      var initial = (s.name || 'T')[0].toUpperCase();
+      return (
+        '<div class="ss-store-card" data-slug="' + s.slug + '">' +
+        '<div class="ss-sc-logo">' + (s.logo ? '<img src="' + s.logo + '" alt="">' : initial) + '</div>' +
+        '<div class="ss-sc-name">' + (s.name || s.slug) + '</div>' +
+        '<div class="ss-sc-tag">' + s.slug + '</div>' +
+        '</div>'
+      );
+    }).join('');
+    el.querySelectorAll('.ss-store-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var s = card.dataset.slug;
+        location.href = '?slug=' + encodeURIComponent(s);
+      });
+    });
+  }
+
+  document.getElementById('ssForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var input = document.getElementById('ssInput');
+    var val = input.value.trim();
+    if (!val) return;
+    var err = document.getElementById('ssError');
+    err.style.display = 'none';
+    err.textContent = '';
+    try {
+      var store = await TT.getStoreBySlug(val);
+      if (!store || !store.store_slug) throw new Error('Store not found');
+      saveRecentStore(store);
+      sessionStorage.setItem('tt_kiosk_slug', store.store_slug);
+      location.href = '?slug=' + encodeURIComponent(store.store_slug);
+    } catch (ex) {
+      err.textContent = 'Store not found. Check the name or code.';
+      err.style.display = 'block';
+    }
+  });
+
+  renderRecent();
+})();
+</script>
 <script src="../assets/js/kiosk.js?v=1780273177"></script>
 
 </body>
