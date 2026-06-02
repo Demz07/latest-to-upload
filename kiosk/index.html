@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Order · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780395123" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780790400" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw-kiosk.js').catch(function(){})}var M='data:application/json;base64,eyJuYW1lIjoiVGFwVGFwb3MgS2lvc2siLCJzaG9ydF9uYW1lIjoiVGFwVGFwb3MiLCJkZXNjcmlwdGlvbiI6Ik9yZGVyIGZyb20geW91ciBmYXZvcml0ZSBzdG9yZS4iLCJzdGFydF91cmwiOiIva2lvc2svIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI0ZBRkFGNyIsInRoZW1lX2NvbG9yIjoiI0M1MzAzMCIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQtcHJpbWFyeSIsImNhdGVnb3JpZXMiOlsiZm9vZCIsInV0aWxpdGllcyJdLCJpY29ucyI6W3sic3JjIjoiL2ljb24tMTkyeDE5Mi5wbmciLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiIvaWNvbi01MTJ4NTEyLnBuZyIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmcifV19';document.head.appendChild(Object.assign(document.createElement('link'),{rel:'manifest',href:M}))</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,7 +32,6 @@
       <div class="k-dd-wrap k-mobile-only">
         <button class="k-dd-btn" id="headerMenuToggle" aria-label="Menu">⋯</button>
         <div class="k-dd" id="headerDropdown">
-          <a href="#" class="k-dd-item" id="switchStoreBtn">🏪 Switch store</a>
           <a href="#" class="k-dd-item" id="scanQrBtn">📷 Scan QR code</a>
           <a href="status.html" class="k-dd-item k-link">📍 Track my order</a>
         </div>
@@ -64,22 +63,16 @@
   </div>
 </div>
 
-<!-- Store selector (shown when no slug) -->
-<div id="storeSelector" class="ss-wrap" style="display:none;">
-  <button id="ssBack" class="ss-back" aria-label="Back">← Back</button>
-  <div class="ss-inner">
-    <div class="ss-logo">T</div>
-    <h1 class="ss-title">TapTapos Kiosk</h1>
-    <p class="ss-sub">Select a store to order from</p>
-    <form id="ssForm" class="ss-form">
-      <input id="ssInput" type="text" placeholder="e.g. big-brew" autocomplete="off" required />
-      <button type="submit" class="k-btn-primary ss-go">Go</button>
-    </form>
-    <div id="ssError" class="ss-error" style="display:none;"></div>
-    <div id="ssRecent">
-      <p class="ss-recent-label">Recent stores</p>
-      <div id="ssRecentList" class="ss-recent-grid"></div>
-    </div>
+<!-- Welcome screen (shown when no slug) -->
+<div id="kWelcome" class="k-welcome" style="display:none;">
+  <div class="k-welcome-inner">
+    <div class="k-welcome-logo">T</div>
+    <h1 class="k-welcome-title">TapTapos</h1>
+    <p class="k-welcome-sub">Scan a TapTapos QR code to start ordering</p>
+    <button class="k-welcome-scan-btn" id="welcomeScanBtn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/><line x1="11" y1="3" x2="13" y2="3"/><line x1="11" y1="21" x2="13" y2="21"/><line x1="3" y1="11" x2="3" y2="13"/><line x1="21" y1="11" x2="21" y2="13"/></svg>
+      Scan QR Code
+    </button>
   </div>
 </div>
 
@@ -115,118 +108,109 @@
   </div>
 </div>
 
-<script src="../assets/js/api.js?v=1780395123"></script>
-<script src="../assets/js/qr-scanner.js?v=1780395123"></script>
+<script src="../assets/js/api.js?v=1780790400"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin="anonymous"></script>
 <script>
-// Shared store selector helpers (needed even when slug is present)
-function getRecentStores() {
-  try { return JSON.parse(localStorage.getItem('tt_recent_kiosk_stores') || '[]'); }
-  catch (e) { return []; }
-}
+// TTQR — QR scanner wrapper (uses window.jsQR from CDN)
+(function () {
+  if (window.TTQR) return;
+  var _stream = null, _animFrame = null, _video = null, _canvas = null, _ctx = null, _callbacks = null;
+  function _scanFrame() {
+    if (!_stream || !_video || _stream.getVideoTracks().length === 0) return;
+    try {
+      _canvas.width = _video.videoWidth || 640;
+      _canvas.height = _video.videoHeight || 640;
+      _ctx.drawImage(_video, 0, 0, _canvas.width, _canvas.height);
+      var imageData = _ctx.getImageData(0, 0, _canvas.width, _canvas.height);
+      var result = window.jsQR(imageData.data, imageData.width, imageData.height);
+      if (result && result.data) {
+        if (_callbacks && _callbacks.onDecode) _callbacks.onDecode(result.data);
+        return;
+      }
+    } catch (e) {}
+    _animFrame = requestAnimationFrame(_scanFrame);
+  }
+  window.TTQR = {
+    start: function (videoEl, callbacks) {
+      _callbacks = callbacks || {};
+      _video = videoEl;
+      _canvas = document.createElement('canvas');
+      _ctx = _canvas.getContext('2d', { willReadFrequently: true });
+      var hintEl = document.getElementById('qrScannerHint');
+      if (hintEl) hintEl.textContent = 'Loading camera\u2026';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        var err = 'Camera not supported on this device.';
+        if (hintEl) hintEl.textContent = err;
+        if (_callbacks.onError) _callbacks.onError(err);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 640 } }
+      }).then(function (stream) {
+        _stream = stream;
+        _video.srcObject = stream;
+        _video.play();
+        _video.onloadedmetadata = function () {
+          if (hintEl) hintEl.textContent = 'Point camera at a TapTapos QR code';
+          _scanFrame();
+        };
+      }).catch(function (e) {
+        var msg = e.name === 'NotAllowedError' ? 'Camera permission denied.' : 'Could not access camera.';
+        if (hintEl) hintEl.textContent = msg;
+        if (_callbacks.onError) _callbacks.onError(msg);
+      });
+    },
+    stop: function () {
+      if (_animFrame) { cancelAnimationFrame(_animFrame); _animFrame = null; }
+      if (_stream) { _stream.getTracks().forEach(function (t) { t.stop(); }); _stream = null; }
+      if (_video) { _video.srcObject = null; _video = null; }
+      _canvas = null; _ctx = null; _callbacks = null;
+    },
+    showHint: function (msg, duration) {
+      var hintEl = document.getElementById('qrScannerHint');
+      if (!hintEl) return;
+      hintEl.textContent = msg;
+      if (duration > 0) setTimeout(function () {
+        if (hintEl) hintEl.textContent = 'Point camera at a TapTapos QR code';
+      }, duration);
+    }
+  };
+})();
 
-function saveRecentStore(store) {
-  var rec = getRecentStores().filter(function (r) { return r.slug !== store.store_slug; });
-  rec.unshift({
-    slug: store.store_slug,
-    name: store.store_name,
-    logo: store.logo_url,
-    primary: store.theme_primary
-  });
-  try { localStorage.setItem('tt_recent_kiosk_stores', JSON.stringify(rec.slice(0, 10))); } catch (e) {}
-}
-
-function renderRecent() {
-  var rec = getRecentStores();
-  var el = document.getElementById('ssRecentList');
-  var wrap = document.getElementById('ssRecent');
-  if (!rec.length) { wrap.style.display = 'none'; return; }
-  wrap.style.display = '';
-  el.innerHTML = rec.map(function (s) {
-    var initial = (s.name || 'T')[0].toUpperCase();
-    return (
-      '<div class="ss-store-card" data-slug="' + s.slug + '">' +
-      '<div class="ss-sc-logo">' + (s.logo ? '<img src="' + s.logo + '" alt="">' : initial) + '</div>' +
-      '<div class="ss-sc-name">' + (s.name || s.slug) + '</div>' +
-      '<div class="ss-sc-tag">' + s.slug + '</div>' +
-      '</div>'
-    );
-  }).join('');
-  el.querySelectorAll('.ss-store-card').forEach(function (card) {
-    card.addEventListener('click', function () {
-      var s = card.dataset.slug;
-      location.href = '?slug=' + encodeURIComponent(s);
-    });
-  });
-}
-
-// Store selector init — runs BEFORE kiosk.js
+// Init: if no slug, show welcome screen
 (function () {
   var slug = new URLSearchParams(location.search).get('slug') ||
              sessionStorage.getItem('tt_kiosk_slug') || '';
-  if (slug) {
-    return;
-  }
+  if (slug) return;
 
-  // No slug — show store selector, stop kiosk.js from running
-  document.getElementById('storeSelector').style.display = 'flex';
-  document.getElementById('storeSelector').classList.add('show');
   document.getElementById('kLoading').style.display = 'none';
   document.querySelector('.k-app').style.display = 'none';
-  renderRecent();
-
-  document.getElementById('ssForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var input = document.getElementById('ssInput');
-    var val = input.value.trim();
-    if (!val) return;
-    var err = document.getElementById('ssError');
-    err.style.display = 'none';
-    err.textContent = '';
-    try {
-      var store = await TT.getStoreBySlug(val);
-      if (!store || !store.store_slug) throw new Error('Store not found');
-      saveRecentStore(store);
-      sessionStorage.setItem('tt_kiosk_slug', store.store_slug);
-      location.href = '?slug=' + encodeURIComponent(store.store_slug);
-    } catch (ex) {
-      err.textContent = 'Store not found. Check the name or code.';
-      err.style.display = 'block';
-    }
-  });
-
-  renderRecent();
+  document.getElementById('kWelcome').style.display = '';
+  document.getElementById('kWelcome').classList.add('show');
 })();
 
-function showStoreSelector() {
-  document.getElementById('storeSelector').style.display = 'flex';
-  document.getElementById('storeSelector').classList.add('show');
-  document.getElementById('ssInput').value = '';
-  document.getElementById('ssError').style.display = 'none';
-  renderRecent();
-  document.getElementById('ssInput').focus();
-}
-
-function hideStoreSelector() {
-  document.getElementById('storeSelector').style.display = 'none';
-  document.getElementById('storeSelector').classList.remove('show');
-  document.querySelector('.k-app').style.display = '';
-  document.getElementById('kLoading').style.display = 'none';
-}
-
 function openQrScanner() {
+  var welcome = document.getElementById('kWelcome');
+  if (welcome && welcome.style.display !== 'none') {
+    welcome.style.display = 'none';
+    welcome.classList.remove('show');
+  }
   document.getElementById('qrScannerOverlay').style.display = 'flex';
+  document.getElementById('qrScannerOverlay').classList.add('show');
   TTQR.start(document.getElementById('qrVideo'), {
     onDecode: function (text) {
       var match = text.match(/slug=([^&\s]+)/);
       if (match && match[1]) {
-        closeQrScanner(); // stop camera before page navigation
-        location.href = '?slug=' + encodeURIComponent(match[1]);
+        closeQrScanner();
+        var storeSlug = match[1];
+        sessionStorage.setItem('tt_kiosk_slug', storeSlug);
+        location.href = '?slug=' + encodeURIComponent(storeSlug);
       } else {
         TTQR.showHint('Not a TapTapos QR code', 2000);
       }
     },
     onError: function (msg) {
-      document.getElementById('qrScannerOverlay').style.display = 'none';
+      closeQrScanner();
       ttToast(msg, 'error');
     }
   });
@@ -235,13 +219,20 @@ function openQrScanner() {
 function closeQrScanner() {
   TTQR.stop();
   document.getElementById('qrScannerOverlay').style.display = 'none';
+  document.getElementById('qrScannerOverlay').classList.remove('show');
+  // If no slug, show welcome again
+  var slug = new URLSearchParams(location.search).get('slug') ||
+             sessionStorage.getItem('tt_kiosk_slug') || '';
+  if (!slug) {
+    document.getElementById('kWelcome').style.display = '';
+    document.getElementById('kWelcome').classList.add('show');
+  }
 }
 
-// Wire menu items
-document.getElementById('switchStoreBtn').addEventListener('click', function (e) {
+// Wire events
+document.getElementById('welcomeScanBtn').addEventListener('click', function (e) {
   e.preventDefault();
-  document.getElementById('headerDropdown').classList.remove('open');
-  showStoreSelector();
+  openQrScanner();
 });
 
 document.getElementById('scanQrBtn').addEventListener('click', function (e) {
@@ -250,14 +241,13 @@ document.getElementById('scanQrBtn').addEventListener('click', function (e) {
   openQrScanner();
 });
 
-document.getElementById('ssBack').addEventListener('click', hideStoreSelector);
 document.getElementById('qrScannerClose').addEventListener('click', closeQrScanner);
 
 document.getElementById('qrScannerOverlay').addEventListener('click', function (e) {
   if (e.target === document.getElementById('qrScannerOverlay')) closeQrScanner();
 });
 </script>
-<script src="../assets/js/kiosk.js?v=1780395123"></script>
+<script src="../assets/js/kiosk.js?v=1780790400"></script>
 
 </body>
 </html>

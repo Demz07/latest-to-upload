@@ -1,4 +1,4 @@
-const CACHE = 'tt-v8-kiosk';
+const CACHE = 'tt-v9-kiosk';
 const KIOSK_MANIFEST = {
   "name": "TapTapos Kiosk",
   "short_name": "TapTapos",
@@ -21,7 +21,6 @@ const PRECACHE = [
   '/icon-192x192.png',
   '/icon-512x512.png',
   '/assets/css/kiosk.css',
-  '/assets/js/qr-scanner.js',
 ];
 
 self.addEventListener('install', e => {
@@ -43,6 +42,20 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   const pathname = url.pathname;
+
+  // Cache CDN scripts (jsQR) for offline use
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    e.respondWith(
+      caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
+        if (resp && resp.ok && resp.status === 200) {
+          const clone = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return resp;
+      }))
+    );
+    return;
+  }
 
   // Serve kiosk manifest from memory (bypasses InfinityFree PHP issues)
   if (pathname === '/api/kiosk/manifest.json' || pathname === '/api/kiosk/manifest.php') {

@@ -85,7 +85,6 @@
               style="background: #16a34a; color: #fff"
               >● Live</span
             >
-            <div id="storePill" class="store-pill"></div>
           </div>
         </header>
         <main class="content">
@@ -97,6 +96,17 @@
 
           <section id="queue" class="queue-grid"></section>
         </main>
+      </div>
+    </div>
+
+    <div id="kanbanWarn" class="tt-modal-overlay">
+      <div class="modal-dialog" style="max-width:380px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:12px;">🖥️</div>
+        <h3 style="margin:0 0 8px;">Screen too small</h3>
+        <p style="color:var(--tt-ink-3);font-size:14px;line-height:1.6;margin:0 0 20px;">
+          Kanban view is designed for larger screens. Open this page on a tablet or desktop for the best experience.
+        </p>
+        <button class="btn-primary" id="kanbanWarnClose">Got it</button>
       </div>
     </div>
 
@@ -216,7 +226,13 @@
           document.getElementById("statusFilter").style.display = "none";
         }
         gridBtn.onclick = () => setView("grid");
-        kanbanBtn.onclick = () => setView("kanban");
+        kanbanBtn.onclick = () => {
+          if (window.innerWidth < 768) {
+            document.getElementById("kanbanWarn").classList.add("show");
+            return;
+          }
+          setView("kanban");
+        };
         function setView(v) {
           localStorage.setItem(PREF_KEY, v);
           const q = document.getElementById("queue");
@@ -249,6 +265,12 @@
             tab.classList.add("active");
             load(true);
           });
+        document.getElementById("kanbanWarnClose").onclick = function () {
+          document.getElementById("kanbanWarn").classList.remove("show");
+        };
+        document.getElementById("kanbanWarn").onclick = function (e) {
+          if (e.target === this) this.classList.remove("show");
+        };
         document.getElementById("refreshBtn").onclick = async () => {
           try {
             await load(true);

@@ -6,6 +6,14 @@
   <title>Kiosk Preview · TapTapos Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
+  <style>
+    @media (max-width: 767px) {
+      .preview-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .preview-actions { justify-content: center; }
+      #tabletBtn, #phoneBtn { display: none !important; }
+      #liveKioskLink { width: 100%; text-align: center; height: 44px; font-size: 14px; text-decoration: none; }
+    }
+  </style>
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -29,6 +37,13 @@
           <div class="preview-actions"><button class="btn-secondary small" id="tabletBtn">Tablet</button><button class="btn-secondary small" id="phoneBtn">Phone</button><a class="btn-primary small" id="liveKioskLink" href="../kiosk/index.html" target="_blank">Open live kiosk</a></div>
         </div>
         <div id="frameWrap" class="preview-frame-wrap"><iframe id="kioskFrame" class="preview-frame"></iframe></div>
+        <div id="previewMobileMsg" style="display:none;text-align:center;padding:60px 20px;">
+          <div style="font-size:48px;margin-bottom:12px;">🖥️</div>
+          <h3 style="margin:0 0 8px;">Screen too small</h3>
+          <p style="color:var(--tt-ink-3);font-size:14px;line-height:1.6;margin:0;">
+            Kiosk preview is best viewed on a tablet or desktop. Open the live kiosk on your device instead.
+          </p>
+        </div>
       </section>
     </main>
   </div>
@@ -44,6 +59,20 @@
   frame.src = baseKiosk + '&ts=' + Date.now();
   document.getElementById('liveKioskLink').href = baseKiosk;
   const wrap = document.getElementById('frameWrap');
+  const mobMsg = document.getElementById('previewMobileMsg');
+  function checkScreen() {
+    if (window.innerWidth < 768) {
+      wrap.style.display = 'none';
+      mobMsg.style.display = 'block';
+      document.getElementById('previewLabel').textContent = 'Not available on mobile';
+    } else {
+      wrap.style.display = '';
+      mobMsg.style.display = 'none';
+      document.getElementById('previewLabel').textContent = 'Tablet view';
+    }
+  }
+  checkScreen();
+  window.addEventListener('resize', checkScreen);
   document.getElementById('tabletBtn').onclick = () => { wrap.classList.remove('phone'); document.getElementById('previewLabel').textContent = 'Tablet view'; };
   document.getElementById('phoneBtn').onclick = () => { wrap.classList.add('phone'); document.getElementById('previewLabel').textContent = 'Phone / BYOD view'; };
 })();

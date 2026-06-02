@@ -86,6 +86,11 @@
 
 ## SESSION LOG
 ### >> LATEST <<
+### 2026-06-02 (current session)
+- Kiosk preview mobile: re-added mobile message (screen too small), #frameWrap hidden on <768px, only #liveKioskLink shown on mobile (hides #tabletBtn/#phoneBtn). Full-width link button on small screens. Files: `admin/kiosk-preview.html`
+- Added missing `.btn-secondary` base CSS class (was only in descendant selectors, no standalone style). Preset buttons #presetToday/#preset7/#preset30 now have proper button styling — flex fill on mobile with 13px font. Files: `assets/css/style.css`
+- Fixed shell.js OrderPoll: only starts polling on orders.html and dashboard.html, not on reports/products/etc pages. Prevents "Server returned non-JSON" error on mobile when polling fires on non-order pages. Files: `assets/js/shell.js`
+- Made prod-card more square on mobile (+ bulk-bar mobile layout) from previous session. Files: `assets/css/style.css`
 ### 2026-06-02 10:21 AM
 - Store selector made accessible as "🏪 Switch store" menu item in kiosk header dropdown (mobile menu). `showStoreSelector()` function re-shows the existing overlay on-demand. Files: `kiosk/index.html`. No CSS/backend changes.
 - Added QR code scanner: new `assets/js/qr-scanner.js` (TTQR namespace, camera+jsQR lazy-load), new `assets/js/jsQR.min.js` (130KB, MIT). Scanner overlay with viewfinder, "📷 Scan QR code" menu item. Auto-navigates on valid slug match, shows "Not a TapTapos QR code" on invalid. Files: `kiosk/index.html`, `assets/js/qr-scanner.js`, `assets/js/jsQR.min.js`, `assets/css/kiosk.css`. Synced to mirror.

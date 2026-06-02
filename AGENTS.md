@@ -5,7 +5,6 @@ TapTapos is a POS/kiosk system for Filipino F&B businesses. Deployed on Infinity
 ## Project context
 
 - **Deploy folder**: `C:\Users\Dave\Downloads\latest to upload` (this folder). Upload entirety to InfinityFree `htdocs/`
-- **Secondary mirror**: `C:\Users\Dave\Downloads\for infinityfree upload` — keep in sync
 - **DB**: InfinityFree MySQL `sql306.infinityfree.com`, db `if0_41350245_taptapos`
 - **App domain**: `taptapos.gt.tc`
 - **InfinityFree bot protection** intercepts `.json` requests; the SW serves manifests from embedded code to bypass this
@@ -15,7 +14,6 @@ TapTapos is a POS/kiosk system for Filipino F&B businesses. Deployed on Infinity
 
 - **After every update**, list the exact files you changed (e.g. `admin/businesses.html`, `assets/css/style.css`) so the user knows what was modified
 - **Reference file**: `Session Memory/taptapos/session_memory.md` is the source of truth for what was done — read it to understand the project history and update it after each session
-- **Always sync** changed files to the secondary mirror at `C:\Users\Dave\Downloads\for infinityfree upload`
 
 ## Build / lint / test
 
@@ -103,5 +101,10 @@ No build system or test framework is set up. The project is pure PHP + vanilla J
 - Added product variation price display ("Starts at ₱X")
 - Fixed `&middot;` rendering (use `·` UTF-8 character instead of HTML entity in JS)
 - Set push TTL to 86400s (24h) and urgency to high for reliable delivery
+- Removed store selector text form — store selection is now QR-only. No-slug flow shows a welcome screen with QR scan button; menu has only "Scan QR code". Files: `kiosk/index.html`, `assets/css/kiosk.css`, `sw-kiosk.js`
+- Switched QR scanner from embedded jsQR (133KB qr-scanner.js file) to CDN-based jsQR (jsDelivr) for reliability; inlined TTQR wrapper code in HTML to avoid InfinityFree MIME issues. Deleted `qr-scanner.js` and `jsQR.min.js`. Files: `kiosk/index.html`, `sw-kiosk.js`
+- Push notifications now use store-specific branding: icon shows the store's logo_url, title is prefixed with store name (e.g. "Big Brew — New Order #123"). Files: `api/push/send.php`
+- UI polish: animated scan line on QR scanner, glassmorphism viewfinder, welcome screen with pop-in animation, micro-interactions (card hover lift, button press, smooth dropdown, modal transitions). Files: `assets/css/kiosk.css`
+- Removed secondary mirror sync from AGENTS.md
 
 

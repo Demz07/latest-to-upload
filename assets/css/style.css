@@ -410,6 +410,20 @@ input:focus, select:focus, textarea:focus, .input:focus {
 #loginBtn:hover { background: var(--tt-hover); }
 .btn-primary:disabled { background: var(--tt-ink-3); cursor: not-allowed; box-shadow: none; }
 
+.btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 22px;
+  border-radius: var(--tt-radius-sm);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  transition: background .15s, border-color .15s, color .15s;
+  background: #fff;
+  color: var(--tt-ink-2);
+  border: 1.5px solid var(--tt-line);
+}
+.btn-secondary:hover { background: var(--tt-line-2); border-color: var(--tt-ink-3); color: var(--tt-ink); }
+.btn-secondary:active { transform: translateY(1px); }
+
 .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 46px; padding: 0 22px;
@@ -1666,7 +1680,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .topbar { position: sticky; top: 0; z-index: 40; padding: 0 14px; height: 58px; }
   .topbar-hamburger { display: inline-flex !important; }
   .topbar h1 { font-size: 16px; max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .topbar-right .store-pill span { display: none; }
+  /* .store-pill removed globally */
   .content { padding: 14px; padding-bottom: 92px; }
   .page-head { margin-bottom: 14px; }
   .page-head h2 { font-size: 22px; }
@@ -2662,3 +2676,49 @@ body.theme-brutalism { all: unset; }
 .view-btn.active { background: var(--tt-card); color: var(--tt-ink-1); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
 .queue-card-actions button { flex: 1; }
+
+/* Mobile: 2-column product grid */
+@media (max-width: 640px) {
+  .prod-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .prod-card-img { aspect-ratio: 4/3; }
+  .prod-card-body { padding: 8px 10px; }
+  .prod-card-name { font-size: 12px; }
+  .prod-card-desc { font-size: 10px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .prod-card-price { font-size: 13px; }
+  .prod-card-stock { font-size: 10px; }
+  .prod-card-foot { margin-top: 6px; }
+  .prod-card-cat { font-size: 9px; }
+  .prod-card-actions { grid-template-columns: 1fr; padding: 6px 8px !important; }
+  .prod-card-actions .btn-outline,
+  .prod-card-actions .btn-danger { width: 100%; }
+  .prod-card-actions button { height: 30px; font-size: 11px; }
+}
+
+/* Mobile: bulk bar */
+@media (max-width: 640px) {
+  .bulk-bar.show { flex-wrap: wrap; gap: 6px; padding: 10px; }
+  .bulk-bar .bulk-count { width: 100%; font-size: 12px; margin-bottom: 2px; }
+  .bulk-bar .bulk-action { height: 30px; padding: 0 10px; font-size: 11px; }
+  .bulk-bar select { height: 30px; font-size: 11px; padding: 0 6px; max-width: 140px; }
+  .bulk-bar #bulkCategorySelect { margin-left: auto; }
+}
+@media (max-width: 480px) {
+  .bulk-bar #bulkCategorySelect { width: 100%; max-width: none; margin-left: 0; }
+  .bulk-bar .bulk-action { flex: 1; min-width: 0; }
+}
+
+/* Sales reports mobile */
+@media (max-width: 768px) {
+  .stat-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .toolbar input[type="date"] { width: 100%; }
+  .toolbar > div:last-child { flex-wrap: wrap; }
+  .toolbar > div:last-child .btn-secondary { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 8px 10px; }
+}
+@media (max-width: 640px) {
+  .toolbar #presetToday,
+  .toolbar #preset7,
+  .toolbar #preset30 { flex: 1; min-width: 0; font-size: 13px; padding: 0 10px; height: 40px; }
+}
+
+/* Hide store pill globally (removed from shell) */
+#storePill { display: none !important; }

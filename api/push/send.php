@@ -19,6 +19,14 @@ function tt_send_push(int $store_id, string $title, string $body, array $extra =
         $webPush = new \Minishlink\WebPush\WebPush($auth, ['TTL' => 86400, 'urgency' => 'high']);
 
         $db = tt_db();
+
+        // Get store branding for notification
+        $sst = $db->prepare('SELECT store_name, logo_url FROM stores WHERE id = ?');
+        $sst->execute([$store_id]);
+        $store = $sst->fetch();
+        $store_name = $store ? $store['store_name'] : 'TapTapos';
+        $logo_url = ($store && $store['logo_url']) ? $store['logo_url'] : '/icon-192x192.png';
+
         $stmt = $db->prepare('SELECT endpoint, auth_key, p256dh_key FROM push_subscriptions WHERE store_id = ?');
         $stmt->execute([$store_id]);
         $subs = $stmt->fetchAll();
@@ -26,10 +34,10 @@ function tt_send_push(int $store_id, string $title, string $body, array $extra =
         if (!$subs) return;
 
         $payload = json_encode(array_merge([
-            'title' => $title,
+            'title' => $store_name . ' — ' . $title,
             'body'  => $body,
-            'icon'  => '/icon-192x192.png',
-            'badge' => '/icon-192x192.png',
+            'icon'  => $logo_url,
+            'badge' => $logo_url,
             'vibrate' => [100, 80, 100],
         ], $extra));
 
