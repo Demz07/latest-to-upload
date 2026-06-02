@@ -86,7 +86,10 @@
 
 ## SESSION LOG
 ### >> LATEST <<
-### 2026-06-02 02:48 AM
+### 2026-06-02 10:21 AM
+- Store selector made accessible as "🏪 Switch store" menu item in kiosk header dropdown (mobile menu). `showStoreSelector()` function re-shows the existing overlay on-demand. Files: `kiosk/index.html`. No CSS/backend changes.
+- Added QR code scanner: new `assets/js/qr-scanner.js` (TTQR namespace, camera+jsQR lazy-load), new `assets/js/jsQR.min.js` (130KB, MIT). Scanner overlay with viewfinder, "📷 Scan QR code" menu item. Auto-navigates on valid slug match, shows "Not a TapTapos QR code" on invalid. Files: `kiosk/index.html`, `assets/js/qr-scanner.js`, `assets/js/jsQR.min.js`, `assets/css/kiosk.css`. Synced to mirror.
+
 - Fixed kiosk manifest: moved from SW intercept / PHP to inline base64 data URI in all 4 kiosk HTML pages. Manifest embedded as `data:application/json;base64,...` — zero network requests, zero PHP, zero cache issues. Manifest validates correctly. Files: kiosk/index.html, kiosk/checkout.html, kiosk/status.html, kiosk/receipt.html. Synced to mirror.
 ### 2026-06-02 02:29 AM
 - Kanban now uses cfg.flow (from branding status_config) instead of ALL_STATUSES for fetching orders and rendering columns. Only statuses that are toggled ON (TRUE) in Branding > Status Flow appear as kanban columns. File: admin/orders.html. Synced to mirror.

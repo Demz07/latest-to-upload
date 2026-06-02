@@ -656,7 +656,9 @@ body {
 /* Store selector */
 .ss-wrap { position:fixed; inset:0; background: var(--k-bg); z-index: 999; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
 .ss-wrap.show { display: flex; }
-.ss-inner { width: 100%; max-width: 440px; text-align: center; }
+.ss-inner { width: 100%; max-width: 440px; text-align: center; position: relative; }
+.ss-back { position: absolute; top: 12px; left: 12px; background: none; border: none; color: var(--k-ink-2, #6b7280); font-size: 15px; font-family: inherit; cursor: pointer; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; z-index: 10; }
+.ss-back:hover { background: var(--k-line, #f3f4f6); color: var(--k-ink-1, #1a1a1a); }
 .ss-logo { width: 72px; height: 72px; background: var(--k-primary); color: #fff; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; margin: 0 auto 16px; overflow: hidden; }
 .ss-logo img { width: 100%; height: 100%; object-fit: cover; }
 .ss-title { font-size: 26px; font-weight: 800; color: var(--k-primary); margin: 0 0 6px; }
@@ -674,3 +676,56 @@ body {
 .ss-store-card .ss-sc-logo img { width: 100%; height: 100%; object-fit: cover; }
 .ss-store-card .ss-sc-name { font-weight: 700; font-size: 14px; color: var(--k-ink-1, #1a1a1a); }
 .ss-store-card .ss-sc-tag { font-size: 11px; color: var(--k-ink-3, #9ca3af); }
+
+/* QR Scanner overlay */
+.k-qr-scanner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.93);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.k-qr-scanner-overlay.show { display: flex; }
+.k-qr-scanner-viewfinder {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+#qrVideo {
+  width: 100%;
+  border-radius: 16px;
+  object-fit: cover;
+  aspect-ratio: 1;
+  display: block;
+  background: #000;
+}
+.k-qr-scanner-frame {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--k-primary, #C53030);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.k-qr-scanner-hint {
+  color: #ccc;
+  font-size: 14px;
+  margin: 14px 0 0;
+  min-height: 20px;
+}
+.k-qr-scanner-close {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 11px 28px;
+  border-radius: 10px;
+  border: none;
+  background: var(--k-primary, #C53030);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: inherit;
+}

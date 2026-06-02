@@ -1,4 +1,4 @@
-const CACHE = 'tt-v7-kiosk';
+const CACHE = 'tt-v8-kiosk';
 const KIOSK_MANIFEST = {
   "name": "TapTapos Kiosk",
   "short_name": "TapTapos",
@@ -21,6 +21,7 @@ const PRECACHE = [
   '/icon-192x192.png',
   '/icon-512x512.png',
   '/assets/css/kiosk.css',
+  '/assets/js/qr-scanner.js',
 ];
 
 self.addEventListener('install', e => {

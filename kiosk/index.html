@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Order · TapTapos</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780273177" />
+  <link rel="stylesheet" href="../assets/css/kiosk.css?v=1780395123" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw-kiosk.js').catch(function(){})}var M='data:application/json;base64,eyJuYW1lIjoiVGFwVGFwb3MgS2lvc2siLCJzaG9ydF9uYW1lIjoiVGFwVGFwb3MiLCJkZXNjcmlwdGlvbiI6Ik9yZGVyIGZyb20geW91ciBmYXZvcml0ZSBzdG9yZS4iLCJzdGFydF91cmwiOiIva2lvc2svIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI0ZBRkFGNyIsInRoZW1lX2NvbG9yIjoiI0M1MzAzMCIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQtcHJpbWFyeSIsImNhdGVnb3JpZXMiOlsiZm9vZCIsInV0aWxpdGllcyJdLCJpY29ucyI6W3sic3JjIjoiL2ljb24tMTkyeDE5Mi5wbmciLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiIvaWNvbi01MTJ4NTEyLnBuZyIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmcifV19';document.head.appendChild(Object.assign(document.createElement('link'),{rel:'manifest',href:M}))</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,6 +32,8 @@
       <div class="k-dd-wrap k-mobile-only">
         <button class="k-dd-btn" id="headerMenuToggle" aria-label="Menu">⋯</button>
         <div class="k-dd" id="headerDropdown">
+          <a href="#" class="k-dd-item" id="switchStoreBtn">🏪 Switch store</a>
+          <a href="#" class="k-dd-item" id="scanQrBtn">📷 Scan QR code</a>
           <a href="status.html" class="k-dd-item k-link">📍 Track my order</a>
         </div>
       </div>
@@ -64,12 +66,13 @@
 
 <!-- Store selector (shown when no slug) -->
 <div id="storeSelector" class="ss-wrap" style="display:none;">
+  <button id="ssBack" class="ss-back" aria-label="Back">← Back</button>
   <div class="ss-inner">
     <div class="ss-logo">T</div>
     <h1 class="ss-title">TapTapos Kiosk</h1>
     <p class="ss-sub">Select a store to order from</p>
     <form id="ssForm" class="ss-form">
-      <input id="ssInput" type="text" placeholder="Enter store name or code" autocomplete="off" required />
+      <input id="ssInput" type="text" placeholder="e.g. big-brew" autocomplete="off" required />
       <button type="submit" class="k-btn-primary ss-go">Go</button>
     </form>
     <div id="ssError" class="ss-error" style="display:none;"></div>
@@ -102,14 +105,65 @@
   </div>
 </div>
 
-<script src="../assets/js/api.js?v=1780273177"></script>
+<!-- QR Scanner overlay -->
+<div class="k-qr-scanner-overlay" id="qrScannerOverlay">
+  <div class="k-qr-scanner-viewfinder">
+    <video id="qrVideo" autoplay playsinline muted></video>
+    <div class="k-qr-scanner-frame"></div>
+    <p class="k-qr-scanner-hint" id="qrScannerHint">Point camera at a TapTapos QR code</p>
+    <button class="k-qr-scanner-close" id="qrScannerClose">Cancel</button>
+  </div>
+</div>
+
+<script src="../assets/js/api.js?v=1780395123"></script>
+<script src="../assets/js/qr-scanner.js?v=1780395123"></script>
 <script>
+// Shared store selector helpers (needed even when slug is present)
+function getRecentStores() {
+  try { return JSON.parse(localStorage.getItem('tt_recent_kiosk_stores') || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveRecentStore(store) {
+  var rec = getRecentStores().filter(function (r) { return r.slug !== store.store_slug; });
+  rec.unshift({
+    slug: store.store_slug,
+    name: store.store_name,
+    logo: store.logo_url,
+    primary: store.theme_primary
+  });
+  try { localStorage.setItem('tt_recent_kiosk_stores', JSON.stringify(rec.slice(0, 10))); } catch (e) {}
+}
+
+function renderRecent() {
+  var rec = getRecentStores();
+  var el = document.getElementById('ssRecentList');
+  var wrap = document.getElementById('ssRecent');
+  if (!rec.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  el.innerHTML = rec.map(function (s) {
+    var initial = (s.name || 'T')[0].toUpperCase();
+    return (
+      '<div class="ss-store-card" data-slug="' + s.slug + '">' +
+      '<div class="ss-sc-logo">' + (s.logo ? '<img src="' + s.logo + '" alt="">' : initial) + '</div>' +
+      '<div class="ss-sc-name">' + (s.name || s.slug) + '</div>' +
+      '<div class="ss-sc-tag">' + s.slug + '</div>' +
+      '</div>'
+    );
+  }).join('');
+  el.querySelectorAll('.ss-store-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var s = card.dataset.slug;
+      location.href = '?slug=' + encodeURIComponent(s);
+    });
+  });
+}
+
 // Store selector init — runs BEFORE kiosk.js
 (function () {
   var slug = new URLSearchParams(location.search).get('slug') ||
              sessionStorage.getItem('tt_kiosk_slug') || '';
   if (slug) {
-    // Has slug — let kiosk.js handle normal flow, hide selector
     return;
   }
 
@@ -118,46 +172,7 @@
   document.getElementById('storeSelector').classList.add('show');
   document.getElementById('kLoading').style.display = 'none';
   document.querySelector('.k-app').style.display = 'none';
-
-  function getRecentStores() {
-    try { return JSON.parse(localStorage.getItem('tt_recent_kiosk_stores') || '[]'); }
-    catch (e) { return []; }
-  }
-
-  function saveRecentStore(store) {
-    var rec = getRecentStores().filter(function (r) { return r.slug !== store.store_slug; });
-    rec.unshift({
-      slug: store.store_slug,
-      name: store.store_name,
-      logo: store.logo_url,
-      primary: store.theme_primary
-    });
-    try { localStorage.setItem('tt_recent_kiosk_stores', JSON.stringify(rec.slice(0, 10))); } catch (e) {}
-  }
-
-  function renderRecent() {
-    var rec = getRecentStores();
-    var el = document.getElementById('ssRecentList');
-    var wrap = document.getElementById('ssRecent');
-    if (!rec.length) { wrap.style.display = 'none'; return; }
-    wrap.style.display = '';
-    el.innerHTML = rec.map(function (s) {
-      var initial = (s.name || 'T')[0].toUpperCase();
-      return (
-        '<div class="ss-store-card" data-slug="' + s.slug + '">' +
-        '<div class="ss-sc-logo">' + (s.logo ? '<img src="' + s.logo + '" alt="">' : initial) + '</div>' +
-        '<div class="ss-sc-name">' + (s.name || s.slug) + '</div>' +
-        '<div class="ss-sc-tag">' + s.slug + '</div>' +
-        '</div>'
-      );
-    }).join('');
-    el.querySelectorAll('.ss-store-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        var s = card.dataset.slug;
-        location.href = '?slug=' + encodeURIComponent(s);
-      });
-    });
-  }
+  renderRecent();
 
   document.getElementById('ssForm').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -181,8 +196,68 @@
 
   renderRecent();
 })();
+
+function showStoreSelector() {
+  document.getElementById('storeSelector').style.display = 'flex';
+  document.getElementById('storeSelector').classList.add('show');
+  document.getElementById('ssInput').value = '';
+  document.getElementById('ssError').style.display = 'none';
+  renderRecent();
+  document.getElementById('ssInput').focus();
+}
+
+function hideStoreSelector() {
+  document.getElementById('storeSelector').style.display = 'none';
+  document.getElementById('storeSelector').classList.remove('show');
+  document.querySelector('.k-app').style.display = '';
+  document.getElementById('kLoading').style.display = 'none';
+}
+
+function openQrScanner() {
+  document.getElementById('qrScannerOverlay').style.display = 'flex';
+  TTQR.start(document.getElementById('qrVideo'), {
+    onDecode: function (text) {
+      var match = text.match(/slug=([^&\s]+)/);
+      if (match && match[1]) {
+        closeQrScanner(); // stop camera before page navigation
+        location.href = '?slug=' + encodeURIComponent(match[1]);
+      } else {
+        TTQR.showHint('Not a TapTapos QR code', 2000);
+      }
+    },
+    onError: function (msg) {
+      document.getElementById('qrScannerOverlay').style.display = 'none';
+      ttToast(msg, 'error');
+    }
+  });
+}
+
+function closeQrScanner() {
+  TTQR.stop();
+  document.getElementById('qrScannerOverlay').style.display = 'none';
+}
+
+// Wire menu items
+document.getElementById('switchStoreBtn').addEventListener('click', function (e) {
+  e.preventDefault();
+  document.getElementById('headerDropdown').classList.remove('open');
+  showStoreSelector();
+});
+
+document.getElementById('scanQrBtn').addEventListener('click', function (e) {
+  e.preventDefault();
+  document.getElementById('headerDropdown').classList.remove('open');
+  openQrScanner();
+});
+
+document.getElementById('ssBack').addEventListener('click', hideStoreSelector);
+document.getElementById('qrScannerClose').addEventListener('click', closeQrScanner);
+
+document.getElementById('qrScannerOverlay').addEventListener('click', function (e) {
+  if (e.target === document.getElementById('qrScannerOverlay')) closeQrScanner();
+});
 </script>
-<script src="../assets/js/kiosk.js?v=1780273177"></script>
+<script src="../assets/js/kiosk.js?v=1780395123"></script>
 
 </body>
 </html>
