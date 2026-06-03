@@ -658,7 +658,7 @@ body {
 .k-welcome.show { display:flex; }
 .k-welcome-inner { text-align:center; max-width:360px; }
 .k-welcome-logo { width:88px; height:88px; background:var(--k-primary); color:#fff; border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:900; margin:0 auto 20px; overflow:hidden; animation:kPopIn .4s cubic-bezier(.22,.68,0,1); }
-.k-welcome-logo img { width:100%; height:100%; object-fit:cover; }
+.k-welcome-logo img { width:100%; height:100%; object-fit:cover; border-radius:24px; }
 .k-welcome-title { font-size:32px; font-weight:800; color:var(--k-primary); margin:0 0 8px; }
 .k-welcome-sub { color:var(--k-ink-2,#6b7280); font-size:15px; margin:0 0 32px; line-height:1.5; }
 .k-welcome-scan-btn { display:inline-flex; align-items:center; gap:10px; padding:16px 32px; border:none; border-radius:14px; background:var(--k-primary); color:#fff; font-size:17px; font-weight:700; font-family:inherit; cursor:pointer; transition:transform .2s, box-shadow .2s; box-shadow:0 4px 16px color-mix(in srgb, var(--k-primary) 30%, transparent); }

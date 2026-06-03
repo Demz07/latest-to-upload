@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Businesses · TapTapos</title>
+  <meta name="theme-color" content="#C53030" />
+  <link rel="icon" type="image/png" href="../favicon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/style.css?v=1780273177" />
 <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').then(function(){navigator.serviceWorker.ready.then(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}).catch(function(){var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)})}else{var e=document.createElement('link');e.rel='manifest';e.href="/manifest.json";document.head.appendChild(e)}</script>
@@ -97,6 +99,7 @@
     const box = document.getElementById('bizList');
     box.innerHTML = list.length ? list.map(b => `
       <div class="business-card-wrap" data-id="${b.id}">
+        <span class="business-order-badge" id="bizBadge-${b.id}"></span>
         <button class="business-card" data-id="${b.id}">
           <div class="business-logo">${b.logo_url ? `<img src="${b.logo_url}" alt="">` : TTfmt.escape((b.store_name || 'S')[0].toUpperCase())}</div>
           <div><strong>${TTfmt.escape(b.store_name)}</strong><span class="biz-name">${TTfmt.escape(b.tagline || b.role || 'Business')}</span></div>
@@ -146,6 +149,30 @@
   const savedView = localStorage.getItem('biz_view') || 'grid';
   renderList(list);
   setView(savedView);
+
+  // Poll pending order counts every 5s
+  let _badgeTimer = null;
+  async function pollBizBadges() {
+    try {
+      const counts = await TT.getPendingCountsPerStore();
+      counts.forEach(({ id, pending_count }) => {
+        const badge = document.getElementById('bizBadge-' + id);
+        if (!badge) return;
+        if (pending_count > 0) {
+          badge.textContent = pending_count > 99 ? '99+' : pending_count;
+          badge.style.display = '';
+          badge.style.animation = 'none';
+          void badge.offsetWidth;
+          badge.style.animation = '';
+        } else {
+          badge.style.display = 'none';
+        }
+      });
+    } catch (_) {}
+  }
+  pollBizBadges();
+  _badgeTimer = setInterval(pollBizBadges, 5000);
+  window.addEventListener('unload', () => { if (_badgeTimer) clearInterval(_badgeTimer); });
 
   document.getElementById('viewToggle').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-view]');

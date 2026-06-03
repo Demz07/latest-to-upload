@@ -64,6 +64,7 @@ const TT = {
 
   reportSales(from, to) { return this.request(`reports/sales.php?from=${from}&to=${to}`); },
   exportURL(type, from, to) { return `${this.base()}/reports/export.php?type=${type}&from=${from}&to=${to}`; },
+  getPendingCountsPerStore() { return this.request('orders/pending_counts.php'); },
 
   async upload(file, bucket = 'products') {
     const prepared = await ttPrepareImageForUpload(file, bucket);
@@ -121,11 +122,11 @@ class APIError extends Error {
 }
 
 // Kiosk store-context helpers (shared across kiosk pages)
-function kioskSlug() { return new URLSearchParams(location.search).get('slug') || sessionStorage.getItem('tt_kiosk_slug') || ''; }
-function kioskStoreId() { return sessionStorage.getItem('tt_kiosk_store_id') || ''; }
+function kioskSlug() { return new URLSearchParams(location.search).get('slug') || sessionStorage.getItem('tt_kiosk_slug') || localStorage.getItem('tt_kiosk_slug') || ''; }
+function kioskStoreId() { return sessionStorage.getItem('tt_kiosk_store_id') || localStorage.getItem('tt_kiosk_store_id') || ''; }
 function kioskSetContext(store) {
-  if (store?.store_slug) sessionStorage.setItem('tt_kiosk_slug', store.store_slug);
-  if (store?.id) sessionStorage.setItem('tt_kiosk_store_id', String(store.id));
+  if (store?.store_slug) { sessionStorage.setItem('tt_kiosk_slug', store.store_slug); localStorage.setItem('tt_kiosk_slug', store.store_slug); }
+  if (store?.id) { sessionStorage.setItem('tt_kiosk_store_id', String(store.id)); localStorage.setItem('tt_kiosk_store_id', String(store.id)); }
 }
 function kioskLink(path) { const s = kioskSlug(); return s ? path + (path.includes('?') ? '&' : '?') + 'slug=' + encodeURIComponent(s) : path; }
 

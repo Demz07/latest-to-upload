@@ -86,11 +86,15 @@
 
 ## SESSION LOG
 ### >> LATEST <<
-### 2026-06-02 (current session)
-- Kiosk preview mobile: re-added mobile message (screen too small), #frameWrap hidden on <768px, only #liveKioskLink shown on mobile (hides #tabletBtn/#phoneBtn). Full-width link button on small screens. Files: `admin/kiosk-preview.html`
-- Added missing `.btn-secondary` base CSS class (was only in descendant selectors, no standalone style). Preset buttons #presetToday/#preset7/#preset30 now have proper button styling — flex fill on mobile with 13px font. Files: `assets/css/style.css`
-- Fixed shell.js OrderPoll: only starts polling on orders.html and dashboard.html, not on reports/products/etc pages. Prevents "Server returned non-JSON" error on mobile when polling fires on non-order pages. Files: `assets/js/shell.js`
-- Made prod-card more square on mobile (+ bulk-bar mobile layout) from previous session. Files: `assets/css/style.css`
+### 2026-06-03 06:21 PM
+- Mobile login page redesign (Option A): bottom-sheet slides up from bottom, glassmorphism card (85% white + 20px backdrop blur), animated mesh gradient background (red/orange/off-white swirl), logo centered inside card top, floating labels (text-only, no background) for all 6 fields, field icon shows on focus/type, password toggle in both sign in and sign up (centered, shows only when typed), larger fields (56px height, 16px font), more spacing between fields (32px margin-bottom, 40px extra for register email/password), restored original tab style (no sliding pill). Files: index.html, assets/css/style.css. Design spec: docs/superpowers/specs/2026-06-03-login-bottom-sheet-design.md
+- Added favicon + theme-color meta to admin/businesses.html (was missing). File: admin/businesses.html
+- Added order notification badges on business cards: red pill badge (top-left of card) shows pending order count per store, polls every 5s, works in both grid and list view. Files: `api/orders/pending_counts.php` (NEW), `assets/js/api.js`, `assets/css/style.css`, `admin/businesses.html`
+- Fixed kanbanWarn modal: was using `style.display = "flex"` but modal has `.tt-modal-overlay` class — now uses `classList.add("show")` instead. Files: `admin/orders.html`
+- Fixed shell.js OrderPoll: only polls on orders.html/dashboard.html pages (was running on all admin pages causing "Server returned non-JSON" error on mobile). Files: `assets/js/shell.js`
+- Added missing `.btn-secondary` base class, preset buttons #presetToday/#preset7/#preset30 styled properly in mobile. Files: `assets/css/style.css`
+- Kiosk preview mobile: hides frame/#tabletBtn/#phoneBtn on <768px, shows full-width #liveKioskLink button instead, displays "Screen too small" message. Files: `admin/kiosk-preview.html`
+- Made prod-card more square on mobile, bulk-bar mobile layout fixes from previous session. Files: `assets/css/style.css`
 ### 2026-06-02 10:21 AM
 - Store selector made accessible as "🏪 Switch store" menu item in kiosk header dropdown (mobile menu). `showStoreSelector()` function re-shows the existing overlay on-demand. Files: `kiosk/index.html`. No CSS/backend changes.
 - Added QR code scanner: new `assets/js/qr-scanner.js` (TTQR namespace, camera+jsQR lazy-load), new `assets/js/jsQR.min.js` (130KB, MIT). Scanner overlay with viewfinder, "📷 Scan QR code" menu item. Auto-navigates on valid slug match, shows "Not a TapTapos QR code" on invalid. Files: `kiosk/index.html`, `assets/js/qr-scanner.js`, `assets/js/jsQR.min.js`, `assets/css/kiosk.css`. Synced to mirror.
